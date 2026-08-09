@@ -1442,7 +1442,7 @@ function showToast(msg,type='success'){
   btn.addEventListener('click',()=>fw());
   ci.addEventListener('keydown',e=>{if(e.key==='Enter')fw()});
 
-  let lastCity=null,refreshTimer=null;
+  let lastCity=null,refreshTimer=null,geoCity=false;
 
   function getWeatherIcon(weather){
     const icons={
@@ -1500,6 +1500,10 @@ function showToast(msg,type='success'){
       }
     }catch(e){
       console.error('Weather fetch error:',e);
+      // Geolocation se bogus/unknown city aaye to silently Lahore par fallback
+      if(geoCity&&city.toLowerCase()!=='lahore'){
+        geoCity=false;ci.value='Lahore';return fw(true);
+      }
       if(!silent)showMsg('<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.x+'</span> '+esc(e.message)+'. Try: Lahore, Karachi, Islamabad, Multan, Faisalabad, Quetta, Peshawar…','#fff3cd','#856404');
     }finally{
       btn.disabled=false;btn.innerHTML='Get Live Weather';
@@ -1528,7 +1532,7 @@ function showToast(msg,type='success'){
       pos=>{
         fetch(`${API}/reverse-geo?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
           .then(r=>r.json()).then(g=>{
-            ci.value=g.city||'Lahore';fw();
+            geoCity=true;ci.value=g.city||'Lahore';fw();
           }).catch(()=>{ci.value='Lahore';fw();});
       },
       ()=>{ci.value='Lahore';fw();},
@@ -1597,15 +1601,20 @@ function showToast(msg,type='success'){
     if(sk){d=[...d].sort((a,b)=>{const va=a[sk],vb=b[sk];return typeof va==='number'?(sa?va-vb:vb-va):(sa?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va)))})}
     return d;
   }
+  const MAX_ROWS=60;
   function render(animate){
     const d=getF();
-    mb.innerHTML=d.length?d.map(x=>{
+    const shown=d.slice(0,MAX_ROWS);
+    mb.innerHTML=shown.length?shown.map(x=>{
       const prev=prevPrices[x._id];
       const flash=(prev!==undefined&&prev!==x.modal)?(x.modal>prev?'background:rgba(76,175,80,0.18)':'background:rgba(198,40,40,0.15)'):'';
       const arrow=x.trend==='up'?ICONS.chartUp:x.trend==='down'?ICONS.chartDown:ICONS.chartBar;
       const chg=x.change?` <small style="color:${x.change>0?'#2e7d32':x.change<0?'#c62828':'#888'}">(${x.change>0?'+':''}${x.change}%)</small>`:'';
       return `<tr style="${flash}transition:background 1s"><td><strong>${esc(x.crop)}</strong><br><small style="color:var(--muted)">${esc(x.cropUrdu||'')}</small></td><td>${esc(x.market)}</td><td style="color:#c0392b">Rs ${x.min.toLocaleString('en-PK')}</td><td style="color:#27ae60">Rs ${x.max.toLocaleString('en-PK')}</td><td><strong>Rs ${x.modal.toLocaleString('en-PK')}</strong>${chg}</td><td style="font-size:1rem">${arrow}</td></tr>`;
     }).join(''):'<tr><td colspan="6" style="text-align:center;color:#999;padding:24px">No results found.</td></tr>';
+    if(d.length>MAX_ROWS){
+      mb.innerHTML+=`<tr><td colspan="6" style="text-align:center;color:#1b5e20;padding:12px;font-size:0.82rem;background:#f0f7ee">Showing ${MAX_ROWS} of ${d.length} live rates — search ya filter se apni crop/mandi dekhein</td></tr>`;
+    }
     renderChart(d.slice(0,7));
   }
   function renderChart(d){
@@ -2054,6 +2063,7 @@ function showToast(msg,type='success'){
 
 // ── SCROLL REVEAL ──
 (function(){
+  // threshold 0: lambe (14k px) elements ke liye bhi 1px dikhte hi reveal ho jaye
   const io=new IntersectionObserver(entries=>{
     entries.forEach((e,i)=>{
       if(e.isIntersecting){
@@ -2062,8 +2072,13 @@ function showToast(msg,type='success'){
         io.unobserve(e.target);
       }
     });
-  },{threshold:0.08});
+  },{threshold:0,rootMargin:'0px 0px 60px 0px'});
   document.querySelectorAll('.reveal-d').forEach(el=>io.observe(el));
+  // Safety net: 3s baad jo sections reveal na hue hon (anchor jump etc.) unhe reveal kar do
+  setTimeout(()=>document.querySelectorAll('.reveal-d:not(.vis)').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<window.innerHeight)el.classList.add('vis');
+  }),3000);
 })();
 
 // ── BACK TO TOP ──
