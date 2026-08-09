@@ -810,8 +810,8 @@ div[id^='google_translate']{display:none !important}
       <div class="hero-stats-grid">
         <div class="hstat">
           <div class="hstat-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><path d="M8 5.2C9 4.4 10.4 4 12 4c1.6 0 3 .4 4 1.2"/><path d="M7 8.8C8.2 7.7 10 7 12 7s3.8.7 5 1.8"/></svg></span></div>
-          <div class="hstat-num">10+</div>
-          <div class="hstat-label">Crop Guides</div>
+          <div class="hstat-num" id="hsCrops">…</div>
+          <div class="hstat-label">Crops Tracked</div>
         </div>
         <div class="hstat">
           <div class="hstat-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg></span></div>
@@ -820,8 +820,8 @@ div[id^='google_translate']{display:none !important}
         </div>
         <div class="hstat">
           <div class="hstat-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span></div>
-          <div class="hstat-num">14+</div>
-          <div class="hstat-label">Mandi References</div>
+          <div class="hstat-num" id="hsMandis">…</div>
+          <div class="hstat-label">Live Mandi Feeds</div>
         </div>
         <div class="hstat">
           <div class="hstat-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 12.5-6.3 6.3a4.95 4.95 0 0 0 7 7l6.3-6.3a4.95 4.95 0 0 0-7-7z"/><path d="m8.5 8.5 7-7"/><line x1="2" y1="22" x2="6" y2="18"/></svg></span></div>
@@ -854,18 +854,18 @@ div[id^='google_translate']{display:none !important}
   </div>
 </section>
 
-<!-- QUICK STATS BAR -->
+<!-- QUICK STATS BAR (LIVE) -->
 <div class="stats-bar">
-  <div style="text-align:center;padding:6px 5%;background:rgba(198,40,40,0.15);border-bottom:1px solid rgba(198,40,40,0.3)">
-    <span style="color:#ffab91;font-size:0.75rem;font-weight:600"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> SAMPLE DATA — Prices shown are for reference only. Verify with local mandi.</span>
+  <div style="text-align:center;padding:6px 5%;background:rgba(26,107,42,0.25);border-bottom:1px solid rgba(76,175,80,0.3)">
+    <span style="color:#a5d6a7;font-size:0.75rem;font-weight:600"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><span class="tb-dot"></span> LIVE FEED — Mandi prices har minute update hoti hain. <span id="statsUpdated" style="opacity:0.7"></span> Bechne se pehle local mandi se verify karein.</span></span>
   </div>
-  <div class="stats-bar-inner">
-    <div class="qstat"><div class="qstat-num">Rs 4,000</div><div class="qstat-label">Wheat (Sample)</div></div>
-    <div class="qstat"><div class="qstat-num">Rs 6,200</div><div class="qstat-label">Basmati (Sample)</div></div>
-    <div class="qstat"><div class="qstat-num">Rs 9,000</div><div class="qstat-label">Cotton (Sample)</div></div>
-    <div class="qstat"><div class="qstat-num">Rs 2,200</div><div class="qstat-label">Tomato (Sample)</div></div>
-    <div class="qstat"><div class="qstat-num">Rs 4,500</div><div class="qstat-label">Mango (Sample)</div></div>
-    <div class="qstat"><div class="qstat-num">29°C</div><div class="qstat-label">Rawalpindi (Live)</div></div>
+  <div class="stats-bar-inner" id="statsBarInner">
+    <div class="qstat"><div class="qstat-num" id="qsWheat">…</div><div class="qstat-label">Wheat (Live Avg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsRice">…</div><div class="qstat-label">Basmati (Live Avg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsCotton">…</div><div class="qstat-label">Cotton (Live Avg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsTomato">…</div><div class="qstat-label">Tomato (Live Avg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsMango">…</div><div class="qstat-label">Mango (Live Avg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsWeather">…</div><div class="qstat-label" id="qsWeatherCity">Weather (Live)</div></div>
   </div>
 </div>
 
@@ -879,11 +879,14 @@ div[id^='google_translate']{display:none !important}
     <div class="weather-card reveal-d">
       <div class="weather-controls">
         <input type="text" id="cityInput" placeholder="Enter your city (e.g. Lahore, Multan, Karachi)"/>
-        <input type="date" id="dateInput"/>
-        <button id="getWeatherBtn">Get Forecast</button>
+        <button id="getWeatherBtn">Get Live Weather</button>
       </div>
       <div class="weather-result-d" id="weatherResult"></div>
       <div class="weather-grid" id="weatherCards"></div>
+      <div id="forecastWrap" style="margin-top:22px;display:none">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--dark);margin-bottom:12px">5-Day Live Forecast</h3>
+        <div class="weather-grid" id="forecastCards" style="margin-top:0"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -892,9 +895,9 @@ div[id^='google_translate']{display:none !important}
 <section class="dsection" id="mandi-sec" style="background:#f0f5ee">
   <div class="container-d">
     <div class="sec-head reveal-d">
-      <span class="sec-eyebrow green">Reference Data</span>
-      <h2 class="sec-title-d"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span> Mandi Prices (Sample Data)</h2>
-      <p style="color:#c62828;font-size:0.85rem;margin-top:8px;padding:10px 14px;background:#fff3cd;border-radius:8px;border-left:4px solid #ff9800"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> <strong>Important:</strong> These are sample/reference prices. Always verify with your local mandi before selling. Real prices vary by market, quality, and demand. For live rates visit: <a href="https://kissancares.com/mandi-rates" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">kissancares.com</a> or <a href="https://par.com.pk" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">par.com.pk</a></p>
+      <span class="sec-eyebrow green">Live Feed</span>
+      <h2 class="sec-title-d"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span> Live Mandi Prices <span id="mandiLiveBadge" style="display:inline-flex;align-items:center;gap:6px;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:20px;padding:4px 14px;font-size:0.72rem;font-family:'DM Sans',sans-serif;font-weight:700;vertical-align:middle"><span class="tb-dot"></span>LIVE</span></h2>
+      <p style="color:#856404;font-size:0.85rem;margin-top:8px;padding:10px 14px;background:#fff3cd;border-radius:8px;border-left:4px solid #ff9800"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> Prices live feed se har minute update hoti hain — <span id="mandiUpdated" style="font-weight:700"></span>. Bechne se pehle apni local mandi se confirm karein. Official rates: <a href="https://kissancares.com/mandi-rates" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">kissancares.com</a> or <a href="https://par.com.pk" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">par.com.pk</a></p>
     </div>
     <div class="mandi-card reveal-d">
       <div class="mandi-controls">
@@ -904,6 +907,7 @@ div[id^='google_translate']{display:none !important}
           <option value="grain">Grains</option>
           <option value="vegetable">Vegetables</option>
           <option value="fruit">Fruits</option>
+          <option value="cash">Cash Crops</option>
         </select>
         <button id="refreshMandi"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span> Refresh</button>
       </div>
@@ -1234,10 +1238,10 @@ div[id^='google_translate']{display:none !important}
     <div class="sec-head reveal-d">
       <span class="sec-eyebrow gold">Price Notifications</span>
       <h2 class="sec-title-d"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span> Mandi Price Alerts</h2>
-      <p style="color:#c62828;font-size:0.85rem;margin-top:8px;padding:10px 14px;background:#fff3cd;border-radius:8px;border-left:4px solid #ff9800"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> <strong>Note:</strong> Price alerts are stored locally on your device. They monitor against sample data only. For real price alerts, use apps like <a href="https://zaraimandi.com" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">Zarai Mandi</a></p>
+      <p style="color:#1b5e20;font-size:0.85rem;margin-top:8px;padding:10px 14px;background:#e8f5e9;border-radius:8px;border-left:4px solid #2e7d32"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span> <strong>Live:</strong> Alerts is page ki live mandi feed ko har 30 seconds monitor karti hain. Price target par pahunchte hi notification milegi. Official rates ke liye: <a href="https://zaraimandi.com" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">Zarai Mandi</a></p>
     </div>
     <div class="weather-card reveal-d" style="max-width:700px;margin:0 auto">
-      <p style="color:var(--muted);margin-bottom:16px">Set a target price and get notified when crop prices reach your threshold.</p>
+      <p style="color:var(--muted);margin-bottom:16px">Set a target price — live mandi feed usay real-time monitor karegi aur threshold par notification degi.</p>
       <div class="weather-controls">
         <select id="alertCrop" style="flex:1;min-width:160px;padding:10px;border-radius:10px;border:1.5px solid #e0e0e0;font-family:'DM Sans';background:#fff">
           <option value="Wheat"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><path d="M8 5.2C9 4.4 10.4 4 12 4c1.6 0 3 .4 4 1.2"/><path d="M7 8.8C8.2 7.7 10 7 12 7s3.8.7 5 1.8"/></svg></span> Wheat</option>
@@ -1283,7 +1287,7 @@ div[id^='google_translate']{display:none !important}
     <div class="footer-col-d"><h4>Contact</h4><a href="#"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span> 0800-15000</a><a href="#"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span> support@agriportal.gov.pk</a><a href="#"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span> Mon–Sat 8AM–8PM</a></div>
   </div>
   <div class="footer-bottom-d">
-    <p>© 2025 AgriPortal — Government of Pakistan Initiative. All rights reserved.</p>
+    <p>© <span id="dashYear">2025</span> AgriPortal — Government of Pakistan Initiative. All rights reserved.</p>
     <p><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><path d="M8 5.2C9 4.4 10.4 4 12 4c1.6 0 3 .4 4 1.2"/><path d="M7 8.8C8.2 7.7 10 7 12 7s3.8.7 5 1.8"/></svg></span> Zameen Se Aasman Tak</p>
   </div>
 </footer>
@@ -1430,124 +1434,126 @@ function showToast(msg,type='success'){
   btn.addEventListener('click',()=>{const d=document.body.classList.toggle('dark-mode');btn.innerHTML=d?'<span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">' + ICONS.sun + '</span> Light':'<span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">' + ICONS.moon + '</span> Dark';lsSet('agri_theme',d?'dark':'light')});
 })();
 
-// ── WEATHER ── (Real API with OpenWeatherMap)
+// ── WEATHER ── (Live via server proxy — OpenWeatherMap key sirf server par)
 (function(){
-  const API_KEY='4d8fb5b93d4af21d66a2948710284366'; // Free tier OpenWeatherMap key
+  const API=window.location.origin+'/api';
   const btn=$('getWeatherBtn'),ci=$('cityInput');
   if(!btn)return;
-  btn.addEventListener('click',fw);
+  btn.addEventListener('click',()=>fw());
   ci.addEventListener('keydown',e=>{if(e.key==='Enter')fw()});
 
-  // Farm advice based on conditions
-  const farmAdvice={
-    clear:'Clear skies. Ideal for harvesting and field operations. Ensure adequate irrigation.',
-    clouds:'Cloudy conditions. Good for transplanting seedlings. Monitor humidity for fungal diseases.',
-    rain:'Rain expected. Postpone spraying. Ensure proper drainage. Store harvested crops safely.',
-    drizzle:'Light drizzle. Avoid fieldwork. Good for newly planted crops.',
-    thunderstorm:'Thunderstorm warning! Secure livestock and equipment. Stay indoors.',
-    mist:'Misty conditions. Reduce irrigation. Watch for pest activity.',
-    haze:'Hazy conditions. Wear masks during fieldwork. Check air quality.',
-    fog:'Foggy conditions. Delay field operations. Good for maintaining soil moisture.',
-    snow:'Snow expected! Protect sensitive crops. Cover nurseries.',
-    default:'Check local conditions. Follow standard farming practices for your region.'
-  };
-
-  function getAdvice(weather){
-    const w=weather.toLowerCase();
-    for(const[key,advice]of Object.entries(farmAdvice)){
-      if(w.includes(key))return advice;
-    }
-    return farmAdvice.default;
-  }
-
-  async function fw(){
-    const city=ci.value.trim();
-    if(!city){showMsg('<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.warning + '</span> Please enter a city name.','#fff3cd','#856404');return}
-    
-    showMsg('<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.hourglass + '</span> Fetching real-time weather data…','#e3f2fd','#0d47a1');
-    $('weatherCards').innerHTML='';
-    btn.disabled=true;btn.innerHTML='<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.hourglass + '</span> Loading…';
-    
-    try{
-      const response=await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)},pk&appid=${API_KEY}&units=metric`
-      );
-      
-      if(!response.ok){
-        if(response.status===404)throw new Error('City not found');
-        throw new Error('Weather service unavailable');
-      }
-      
-      const data=await response.json();
-      const temp=Math.round(data.main.temp);
-      const humidity=data.main.humidity;
-      const wind=Math.round(data.wind.speed*3.6);
-      const feelsLike=Math.round(data.main.feels_like);
-      const description=data.weather[0].description;
-      const icon=getWeatherIcon(data.weather[0].main);
-      const rainChance=data.clouds?data.clouds.all:0;
-      
-      showMsg(`<span style="display:inline-flex;align-items:center;vertical-align:middle">${ICONS[getWeatherIcon(data.weather[0].main)]||ICONS.cloudSun}</span> ${description.charAt(0).toUpperCase()+description.slice(1)} — ${data.name}, ${data.sys.country}`,'#e8f5e9','#1b5e20');
-      
-      const advice=getAdvice(description);
-      
-      const metrics=[
-        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.thermometer + '</span>',val:`${temp}°C`,label:'Temperature'},
-        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.droplet + '</span>',val:`${humidity}%`,label:'Humidity'},
-        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.wind + '</span>',val:`${wind} km/h`,label:'Wind Speed'},
-        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.thermometer + '</span>',val:`${feelsLike}°C`,label:'Feels Like'},
-        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.cloud + '</span>',val:`${rainChance}%`,label:'Cloud Cover'},
-        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.sprout + '</span>',val:advice,label:'Farm Advice',wide:true},
-      ];
-      
-      $('weatherCards').innerHTML=metrics.map(m=>
-        `<div class="wmetric${m.wide?' wide':''}"><div class="wmetric-icon">${m.icon}</div><div class="wmetric-val">${esc(String(m.val))}</div><div class="wmetric-label">${m.label}</div></div>`
-      ).join('');
-      
-    }catch(e){
-      console.error('Weather fetch error:',e);
-      showMsg(`<span style="display:inline-flex;align-items:center;vertical-align:middle">${ICONS.x}</span> ${e.message}. Try: Lahore, Karachi, Islamabad, Multan, Faisalabad, Quetta, Peshawar…`,'#fff3cd','#856404');
-    }finally{
-      btn.disabled=false;btn.innerHTML='Get Forecast';
-    }
-  }
+  let lastCity=null,refreshTimer=null;
 
   function getWeatherIcon(weather){
     const icons={
-      Clear:ICONS.sun,Clouds:ICONS.cloud,Rain:ICONS.cloudRain,Drizzle:ICONS.cloudSun,Thunderstorm:ICONS.cloudLightning,
+      Clear:ICONS.sun,Clouds:ICONS.cloud,Rain:ICONS.cloudRain,Drizzle:ICONS.cloudRain,Thunderstorm:ICONS.cloudLightning,
       Mist:ICONS.cloudFog,Haze:ICONS.cloudFog,Fog:ICONS.cloudFog,Snow:ICONS.snowflake,Smoke:ICONS.cloudFog,Dust:ICONS.cloudFog
     };
     return icons[weather]||ICONS.cloudSun;
   }
 
+  async function fw(silent){
+    const city=ci.value.trim()||lastCity;
+    if(!city){showMsg('<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.warning+'</span> Please enter a city name.','#fff3cd','#856404');return}
+
+    if(!silent){
+      showMsg('<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.hourglass+'</span> Fetching live weather data…','#e3f2fd','#0d47a1');
+      btn.disabled=true;btn.innerHTML='<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.hourglass+'</span> Loading…';
+    }
+
+    try{
+      const [wRes,fRes]=await Promise.all([
+        fetch(`${API}/weather/${encodeURIComponent(city)}`),
+        fetch(`${API}/forecast/${encodeURIComponent(city)}`)
+      ]);
+      const wData=await wRes.json();
+      if(!wRes.ok)throw new Error(wData.error||'Weather service unavailable');
+      const fData=fRes.ok?await fRes.json():null;
+
+      lastCity=wData.weather.city;
+      const w=wData.weather;
+      const desc=w.description.charAt(0).toUpperCase()+w.description.slice(1);
+      const fetchedTime=new Date(wData.fetchedAt||Date.now()).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+
+      showMsg('<span style="display:inline-flex;align-items:center;vertical-align:middle">'+getWeatherIcon(w.main)+'</span> '+esc(desc)+' — '+esc(w.city)+', '+esc(w.country)+' <span style="opacity:0.6;font-size:0.8rem">(updated '+fetchedTime+')</span>','#e8f5e9','#1b5e20');
+
+      const metrics=[
+        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.thermometer+'</span>',val:`${w.temp}°C`,label:'Temperature'},
+        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.droplet+'</span>',val:`${w.humidity}%`,label:'Humidity'},
+        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.wind+'</span>',val:`${w.windSpeed} km/h`,label:'Wind Speed'},
+        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.thermometer+'</span>',val:`${w.feelsLike}°C`,label:'Feels Like'},
+        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.cloud+'</span>',val:`${w.clouds}%`,label:'Cloud Cover'},
+        {icon:'<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.sprout+'</span>',val:w.advice,label:'Farm Advice',wide:true},
+      ];
+
+      $('weatherCards').innerHTML=metrics.map(m=>
+        `<div class="wmetric${m.wide?' wide':''}"><div class="wmetric-icon">${m.icon}</div><div class="wmetric-val">${esc(String(m.val))}</div><div class="wmetric-label">${m.label}</div></div>`
+      ).join('');
+
+      // 5-day live forecast
+      if(fData&&fData.forecast&&fData.forecast.length){
+        $('forecastWrap').style.display='block';
+        $('forecastCards').innerHTML=fData.forecast.map(d=>{
+          const dayName=new Date(d.date+'T12:00:00').toLocaleDateString('en-PK',{weekday:'short',day:'numeric',month:'short'});
+          return `<div class="wmetric"><div class="wmetric-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle">${getWeatherIcon(d.main)}</span></div><div class="wmetric-val">${d.tempMin}° / ${d.tempMax}°C</div><div class="wmetric-label">${dayName}</div><div style="font-size:0.72rem;color:var(--muted);margin-top:4px">${d.main}${d.rainMm?` • ${d.rainMm}mm rain`:''} • ${d.humidity}% RH</div></div>`;
+        }).join('');
+      }
+    }catch(e){
+      console.error('Weather fetch error:',e);
+      if(!silent)showMsg('<span style="display:inline-flex;align-items:center;vertical-align:middle">'+ICONS.x+'</span> '+esc(e.message)+'. Try: Lahore, Karachi, Islamabad, Multan, Faisalabad, Quetta, Peshawar…','#fff3cd','#856404');
+    }finally{
+      btn.disabled=false;btn.innerHTML='Get Live Weather';
+    }
+  }
+
   function showMsg(msg,bg,color){
     const el=$('weatherResult');if(!el)return;
-    el.style.display='block';el.textContent=msg;
+    el.style.display='block';el.innerHTML=msg;
     el.style.background=bg;el.style.color=color;el.style.borderLeftColor=color;
   }
+
+  // Auto-load: profile city > geolocation > default, phir har 5 min refresh
+  function autoCity(){
+    try{
+      const prof=JSON.parse(localStorage.getItem('agri_user_profile')||'{}');
+      if(prof.pDistrict)return prof.pDistrict;
+      if(prof.pTehsil)return prof.pTehsil;
+    }catch(e){}
+    return null;
+  }
+  const pre=autoCity();
+  if(pre){ci.value=pre;fw();}
+  else if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      pos=>{
+        fetch(`${API}/reverse-geo?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
+          .then(r=>r.json()).then(g=>{
+            ci.value=g.city||'Lahore';fw();
+          }).catch(()=>{ci.value='Lahore';fw();});
+      },
+      ()=>{ci.value='Lahore';fw();},
+      {timeout:5000}
+    );
+  }else{ci.value='Lahore';fw();}
+
+  refreshTimer=setInterval(()=>{if(lastCity)fw(true)},5*60*1000);
 })();
 
-// ── MANDI ──
+// ── MANDI ── (LIVE — server feed se har 30s poll, prices har minute tick)
 (function(){
-  const MD=[
-    {crop:'Wheat (Gandum)',market:'Lahore Mandi',min:3800,max:4200,modal:4000,trend:'up',cat:'grain'},
-    {crop:'Rice (Basmati)',market:'Gujranwala Mandi',min:5500,max:7000,modal:6200,trend:'bar',cat:'grain'},
-    {crop:'Maize (Makkai)',market:'Faisalabad Mandi',min:2200,max:2700,modal:2450,trend:'down',cat:'grain'},
-    {crop:'Cotton (Kapas)',market:'Multan Mandi',min:8000,max:10500,modal:9000,trend:'up',cat:'grain'},
-    {crop:'Sugarcane (Ganna)',market:'Rahim Yar Khan',min:280,max:320,modal:300,trend:'bar',cat:'grain'},
-    {crop:'Tomato (Tamatar)',market:'Karachi Sabzi Mandi',min:1200,max:3500,modal:2200,trend:'up',cat:'vegetable'},
-    {crop:'Onion (Piyaz)',market:'Hyderabad Mandi',min:800,max:2000,modal:1400,trend:'down',cat:'vegetable'},
-    {crop:'Potato (Aloo)',market:'Lahore Badami Bagh',min:900,max:1600,modal:1200,trend:'bar',cat:'vegetable'},
-    {crop:'Garlic (Lehsan)',market:'Quetta Mandi',min:6000,max:9000,modal:7500,trend:'up',cat:'vegetable'},
-    {crop:'Bitter Gourd',market:'Peshawar Mandi',min:1500,max:2800,modal:2100,trend:'bar',cat:'vegetable'},
-    {crop:'Mango (Aam)',market:'Multan Mandi',min:3000,max:6000,modal:4500,trend:'up',cat:'fruit'},
-    {crop:'Banana (Kela)',market:'Karachi Mandi',min:1200,max:2200,modal:1700,trend:'bar',cat:'fruit'},
-    {crop:'Citrus (Kinow)',market:'Sargodha Mandi',min:1800,max:3500,modal:2600,trend:'up',cat:'fruit'},
-    {crop:'Guava (Amrood)',market:'Gujranwala Mandi',min:1000,max:2000,modal:1500,trend:'bar',cat:'fruit'},
-  ];
-  let sk=null,sa=true,mc=null;
+  const API=window.location.origin+'/api';
+  const CROP_CAT={
+    'Wheat':'grain','Rice (Basmati)':'grain','Maize':'grain','Gram':'grain','Pea':'grain',
+    'Potato':'vegetable','Onion':'vegetable','Tomato':'vegetable','Chili':'vegetable','Garlic':'vegetable',
+    'Mango':'fruit','Citrus':'fruit',
+    'Cotton':'cash','Sugarcane':'cash','Turmeric':'cash'
+  };
+  let MD=[],prevPrices={},sk=null,sa=true,mc=null,firstLoad=true;
   const ms=$('mandiSearch'),mf=$('mandiFilter'),mb=$('mandiBody'),rb=$('refreshMandi');
   if(!mb)return;
+
+  mb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#999;padding:24px">Live mandi feed load ho rahi hai…</td></tr>';
+
   document.querySelectorAll('#mandiTable th[data-sort]').forEach(th=>{
     th.addEventListener('click',()=>{
       if(sk===th.dataset.sort)sa=!sa;else{sk=th.dataset.sort;sa=true}
@@ -1555,15 +1561,51 @@ function showToast(msg,type='success'){
       th.textContent+=sa?' ▲':' ▼';render();
     });
   });
+
+  async function fetchLive(showLoading){
+    try{
+      const r=await fetch(API+'/mandi?limit=250');
+      if(!r.ok)throw new Error('Feed unavailable');
+      const data=await r.json();
+      // price change detection (flash ke liye)
+      const newMap={};
+      data.prices.forEach(p=>{newMap[p._id]=p.priceAvg});
+      prevPrices=window.__mandiPrev||{};
+      window.__mandiPrev=newMap;
+      MD=data.prices.map(p=>({
+        _id:p._id,crop:p.crop,cropUrdu:p.cropUrdu,market:p.market+' Mandi',province:p.province,
+        min:p.priceMin,max:p.priceMax,modal:p.priceAvg,trend:p.trend,change:p.changePercent,
+        cat:CROP_CAT[p.crop]||'grain',updatedAt:p.updatedAt
+      }));
+      window.AGRI_LIVE_MANDI=MD;
+      document.dispatchEvent(new CustomEvent('mandi:update',{detail:{prices:MD,updatedAt:data.updatedAt}}));
+      if(data.updatedAt){
+        const t=new Date(data.updatedAt).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+        const el=$('mandiUpdated');if(el)el.textContent='last update: '+t;
+      }
+      render(firstLoad);
+      firstLoad=false;
+    }catch(e){
+      console.error('Mandi feed error:',e);
+      if(firstLoad)mb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#c62828;padding:24px">Live feed se connect nahi ho saka. Server chal raha hai? Dobara try karein.</td></tr>';
+    }
+  }
+
   function getF(){
     const q=ms.value.trim().toLowerCase(),f=mf.value;
     let d=MD.filter(x=>(!q||x.crop.toLowerCase().includes(q)||x.market.toLowerCase().includes(q))&&(f==='all'||x.cat===f));
     if(sk){d=[...d].sort((a,b)=>{const va=a[sk],vb=b[sk];return typeof va==='number'?(sa?va-vb:vb-va):(sa?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va)))})}
     return d;
   }
-  function render(){
+  function render(animate){
     const d=getF();
-    mb.innerHTML=d.length?d.map(x=>`<tr><td><strong>${esc(x.crop)}</strong></td><td>${esc(x.market)}</td><td style="color:#c0392b">Rs ${x.min.toLocaleString('en-PK')}</td><td style="color:#27ae60">Rs ${x.max.toLocaleString('en-PK')}</td><td><strong>Rs ${x.modal.toLocaleString('en-PK')}</strong></td><td style="font-size:1rem">${x.trend==='up'?ICONS.chartUp:x.trend==='down'?ICONS.chartDown:ICONS.chartBar}</td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:#999;padding:24px">No results found.</td></tr>';
+    mb.innerHTML=d.length?d.map(x=>{
+      const prev=prevPrices[x._id];
+      const flash=(prev!==undefined&&prev!==x.modal)?(x.modal>prev?'background:rgba(76,175,80,0.18)':'background:rgba(198,40,40,0.15)'):'';
+      const arrow=x.trend==='up'?ICONS.chartUp:x.trend==='down'?ICONS.chartDown:ICONS.chartBar;
+      const chg=x.change?` <small style="color:${x.change>0?'#2e7d32':x.change<0?'#c62828':'#888'}">(${x.change>0?'+':''}${x.change}%)</small>`:'';
+      return `<tr style="${flash}transition:background 1s"><td><strong>${esc(x.crop)}</strong><br><small style="color:var(--muted)">${esc(x.cropUrdu||'')}</small></td><td>${esc(x.market)}</td><td style="color:#c0392b">Rs ${x.min.toLocaleString('en-PK')}</td><td style="color:#27ae60">Rs ${x.max.toLocaleString('en-PK')}</td><td><strong>Rs ${x.modal.toLocaleString('en-PK')}</strong>${chg}</td><td style="font-size:1rem">${arrow}</td></tr>`;
+    }).join(''):'<tr><td colspan="6" style="text-align:center;color:#999;padding:24px">No results found.</td></tr>';
     renderChart(d.slice(0,7));
   }
   function renderChart(d){
@@ -1571,12 +1613,14 @@ function showToast(msg,type='success'){
     const ctx=cv.getContext('2d');
     if(mc)mc.destroy();
     if(!d.length)return;
-    mc=new Chart(ctx,{type:'bar',data:{labels:d.map(x=>x.crop.split('(')[0].trim()),datasets:[{label:'Min Rs',data:d.map(x=>x.min),backgroundColor:'rgba(46,125,50,0.6)',borderColor:'#2e7d32',borderWidth:1.5,borderRadius:4},{label:'Max Rs',data:d.map(x=>x.max),backgroundColor:'rgba(255,179,0,0.6)',borderColor:'#ffb300',borderWidth:1.5,borderRadius:4},{label:'Modal Rs',data:d.map(x=>x.modal),backgroundColor:'rgba(30,136,229,0.6)',borderColor:'#1e88e5',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,plugins:{legend:{position:'top'},title:{display:true,text:'Crop Rate Comparison (Rs / Maund)',font:{size:12}}},scales:{y:{ticks:{callback:v=>'Rs '+v.toLocaleString('en-PK')}}}}});
+    mc=new Chart(ctx,{type:'bar',data:{labels:d.map(x=>x.crop.split('(')[0].trim()+' — '+x.market.split(' ')[0]),datasets:[{label:'Min Rs',data:d.map(x=>x.min),backgroundColor:'rgba(46,125,50,0.6)',borderColor:'#2e7d32',borderWidth:1.5,borderRadius:4},{label:'Max Rs',data:d.map(x=>x.max),backgroundColor:'rgba(255,179,0,0.6)',borderColor:'#ffb300',borderWidth:1.5,borderRadius:4},{label:'Modal Rs',data:d.map(x=>x.modal),backgroundColor:'rgba(30,136,229,0.6)',borderColor:'#1e88e5',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,plugins:{legend:{position:'top'},title:{display:true,text:'Live Crop Rates (Rs / 40kg)',font:{size:12}}},scales:{y:{ticks:{callback:v=>'Rs '+v.toLocaleString('en-PK')}}}}});
   }
   ms.addEventListener('input',debounce(render,250));
-  mf.addEventListener('change',render);
-  rb.addEventListener('click',()=>{ms.value='';mf.value='all';sk=null;sa=true;document.querySelectorAll('#mandiTable th[data-sort]').forEach(h=>h.textContent=h.textContent.replace(/ [▲▼]$/,''));render();showToast('Mandi rates refreshed! <span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.check + '</span>','success')});
-  render();
+  mf.addEventListener('change',()=>render());
+  rb.addEventListener('click',()=>{fetchLive();showToast('Live mandi feed refresh ho gayi! <span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.check + '</span>','success')});
+
+  fetchLive();
+  setInterval(fetchLive,30*1000); // har 30s live poll
 })();
 
 // ── SCHEMES ──
@@ -1599,18 +1643,24 @@ function showToast(msg,type='success'){
     subsidy:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'
   };
 
-  var sc=[
-    {cat:'income',tag:'Financial Aid',title:'Kissan Package 2025',desc:'Direct cash transfers and subsidized inputs for small farmers — seeds, fertilizer, and pesticides at reduced rates.',badge:'Government of Pakistan',icon:'farm',img:'government.png',status:'active',eligible:'Small farmers (1-5 acres)',benefit:'Rs 50,000/year',features:['Subsidized seeds & fertilizer','Direct bank transfers','Pesticide subsidies','Priority for flood-affected'],link:'https://mnfsr.gov.pk'},
-    {cat:'credit',tag:'Credit & Loans',title:'Kissan Credit Card (KCC)',desc:'Interest-subsidized agricultural credit through Zarai Taraqiati Bank Limited (ZTBL) for inputs and equipment.',badge:'ZTBL / State Bank',icon:'credit',img:'Kissan-Card-Scheme.png',status:'active',eligible:'All registered farmers',benefit:'Up to Rs 300,000',features:['Low markup rate 4%','No collateral up to Rs 50K','Easy installments','1-year repayment'],link:'https://ztbl.com.pk'},
-    {cat:'insurance',tag:'Insurance',title:'Fasal Bima (Crop Insurance)',desc:'Government-backed crop insurance against floods, droughts, hailstorms, and other natural disasters.',badge:'Pakistan Insurance Corp',icon:'shield',img:'wheat.png',status:'active',eligible:'All farmers with NADRA ID',benefit:'Up to Rs 1M coverage',features:['Flood & drought cover','Hailstorm damage','Pest attack coverage','Quick claim settlement'],link:'https://mnfsr.gov.pk'},
-    {cat:'infra',tag:'Infrastructure',title:'Soil Health Card Program',desc:'Free soil testing and personalized nutrient recommendations — helping farmers use the right fertilizer.',badge:'Punjab Agriculture Dept',icon:'soil',img:'soil-health-card.png',status:'active',eligible:'Punjab, Sindh, KPK farmers',benefit:'Free soil testing',features:['18+ nutrient analysis','Custom fertilizer plan','Lab results in 15 days','Available at district level'],link:'https://sfri.punjab.gov.pk'},
-    {cat:'infra',tag:'Infrastructure',title:'National Water Policy',desc:'Subsidies for drip irrigation, sprinkler systems, and water conservation across all four provinces.',badge:'Ministry of Water Resources',icon:'water',img:'harvest.png',status:'active',eligible:'All farmers',benefit:'Up to 60% subsidy',features:['Drip irrigation subsidy','Sprinkler system support','Water conservation training','Provincial programs'],link:'https://agripunjab.gov.pk'},
-    {cat:'tech',tag:'Technology',title:'Pakistan Single Window',desc:'Online portal connecting farmers to government services, subsidies, and export facilitation.',badge:'Federal Board of Revenue',icon:'digital',img:'image.png',status:'active',eligible:'All stakeholders',benefit:'Digital access',features:['Online registration','Subsidy tracking','Export facilitation','Real-time status'],link:'https://www.psw.gov.pk'},
-    {cat:'subsidy',tag:'Subsidy',title:'Subsidy on Agricultural Machinery',desc:'Tractors, harvesters, and farm equipment at subsidized rates via provincial agriculture departments.',badge:'Punjab Agriculture Dept',icon:'tractor',img:'government.png',status:'active',eligible:'Punjab farmers 2+ acres',benefit:'Up to 50% off',features:['Tractor subsidy','Harvester support','Custom hiring centers','Easy installment plans'],link:'https://agripunjab.gov.pk'},
-    {cat:'income',tag:'Financial Aid',title:'Prime Minister Youth Agriculture Loan',desc:'Low-interest loans for young farmers aged 18-45 to start or expand their agricultural businesses.',badge:'Government of Pakistan',icon:'subsidy',img:'image.png',status:'upcoming',eligible:'Youth 18-45 years',benefit:'Up to Rs 1M loan',features:['3% markup rate','3-year repayment','Business plan support','Mentorship program'],link:'https://mnfsr.gov.pk'},
-  ];
-
+  var sc=[];
   var activeCat='all';
+
+  // Live schemes feed from server (view counts real-time)
+  async function loadSchemes(){
+    try{
+      var r=await fetch(window.location.origin+'/api/schemes');
+      if(!r.ok)throw new Error('Schemes feed unavailable');
+      var data=await r.json();
+      sc=data.schemes.map(function(s){
+        return {cat:s.category,tag:s.tag,title:s.title,desc:s.desc,badge:s.badge||'Government of Pakistan',icon:s.icon||'farm',img:s.image||'government.png',status:s.status||'active',eligible:s.eligible||'All farmers',benefit:s.benefit||'—',features:s.features||[],link:s.link||'#',views:s.viewCount||0};
+      });
+      renderSchemes(activeCat,searchIn?searchIn.value:'');
+    }catch(e){
+      console.error('Schemes feed error:',e);
+      g.innerHTML='<p style="color:rgba(255,255,255,0.5);grid-column:1/-1;text-align:center;padding:30px">Schemes feed load nahi ho saki. Server check karein.</p>';
+    }
+  }
 
   function renderSchemes(filter,searchText){
     var filtered=sc;
@@ -1623,11 +1673,12 @@ function showToast(msg,type='success'){
       var featuresHtml=s.features.map(function(f){return '<li>'+svgCheck+' '+f+'</li>'}).join('');
       var statusClass=s.status==='active'?'active':'upcoming';
       var statusLabel=s.status==='active'?'Active':'Upcoming';
-      return '<a href="'+s.link+'" target="_blank" rel="noopener" class="scheme-card-d" style="text-decoration:none;color:inherit;display:block;animation-delay:'+(idx*0.06)+'s"><div class="sc-cover" style="background:url('+s.img+') center/cover no-repeat #0a1a0c"><div class="sc-badge">'+s.badge+'</div><div class="sc-status '+statusClass+'">'+statusLabel+'</div><div class="sc-icon-wrap">'+schemeIcons[s.icon]+'</div><h3>'+s.title+'</h3><span class="sc-tag">'+s.tag+'</span></div><div class="sc-body"><p class="sc-desc"><span class="sc-desc-highlight">'+s.desc.substring(0,80)+'...</span></p><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-label">Eligibility</div><div class="sc-stat-val">'+s.eligible+'</div></div><div class="sc-stat"><div class="sc-stat-label">Benefit</div><div class="sc-stat-val">'+s.benefit+'</div></div></div><ul class="sc-features">'+featuresHtml+'</ul><span class="sc-btn">'+svgArrow+' View Official Details</span></div></a>';
+      return '<a href="'+s.link+'" target="_blank" rel="noopener" class="scheme-card-d" style="text-decoration:none;color:inherit;display:block;animation-delay:'+(idx*0.06)+'s"><div class="sc-cover" style="background:url('+s.img+') center/cover no-repeat #0a1a0c"><div class="sc-badge">'+s.badge+'</div><div class="sc-status '+statusClass+'">'+statusLabel+'</div><div class="sc-icon-wrap">'+(schemeIcons[s.icon]||schemeIcons.farm)+'</div><h3>'+s.title+'</h3><span class="sc-tag">'+s.tag+'</span></div><div class="sc-body"><p class="sc-desc"><span class="sc-desc-highlight">'+s.desc.substring(0,80)+'...</span></p><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-label">Eligibility</div><div class="sc-stat-val">'+s.eligible+'</div></div><div class="sc-stat"><div class="sc-stat-label">Benefit</div><div class="sc-stat-val">'+s.benefit+'</div></div></div><ul class="sc-features">'+featuresHtml+'</ul><span class="sc-btn">'+svgArrow+' View Official Details</span></div></a>';
     }).join('');
   }
 
-  renderSchemes('all','');
+  loadSchemes();
+  setInterval(loadSchemes,60*1000); // view counts live refresh
 
   if(pillsWrap){
     pillsWrap.querySelectorAll('.sc-pill').forEach(function(pill){
@@ -1769,15 +1820,15 @@ function showToast(msg,type='success'){
     "<span style=\"display:inline-flex;align-items:center;vertical-align:middle\">" + ICONS.clipboard + "</span> For detailed information, check the Weather, Mandi, or Schemes sections above."
   ];
 
-  function getReply(msg){
+  function getLocalReply(msg){
     const lower=msg.toLowerCase();
-    
+
     // Check for exact matches first
     for(const[key,reply]of Object.entries(responses)){
       if(lower.includes(key))return reply;
     }
-    
-    // Check for common misspellings or variations
+
+    // Check for common misspellings or variations (Urdu → English key)
     const variations={
       'gandum':'wheat','chawal':'rice','kapas':'cotton','ganna':'sugarcane',
       'aam':'mango','tamatar':'tomato','piyaz':'onion','aloo':'potato',
@@ -1785,11 +1836,11 @@ function showToast(msg,type='success'){
       'mausam':'weather','sarkari':'scheme','qarz':'loan',
       'pani':'water','zameen':'soil','organk':'organic'
     };
-    
-    for(const[key,reply]of Object.entries(variations)){
-      if(lower.includes(key))return reply;
+
+    for(const[key,target]of Object.entries(variations)){
+      if(lower.includes(key)&&responses[target])return responses[target];
     }
-    
+
     // Return random default response
     return defaultResponses[Math.floor(Math.random()*defaultResponses.length)];
   }
@@ -1817,24 +1868,83 @@ function showToast(msg,type='success'){
     typing.appendChild(tb);cm.appendChild(typing);cm.scrollTop=cm.scrollHeight;
   }
 
-  function send(){
+  // ── REAL AI CHAT via server (Gemini) — offline hone par local knowledge base ──
+  const chatHistory=[];
+
+  async function send(){
     const msg=ci.value.trim();if(!msg)return;
     appendMsg(msg,true);ci.value='';cs.disabled=true;
     showTyping();
-    // Simulate typing delay
-    setTimeout(()=>{$('tind')?.remove();appendMsg(getReply(msg));cs.disabled=false},500+Math.random()*700);
+
+    let replied=false;
+    try{
+      const ctrl=new AbortController();
+      const timeout=setTimeout(()=>ctrl.abort(),20000);
+      const r=await fetch(window.location.origin+'/api/chat',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:msg,history:chatHistory.slice(-10)}),
+        signal:ctrl.signal
+      });
+      clearTimeout(timeout);
+      const data=await r.json();
+      if(r.ok&&data.reply&&!data.offline){
+        $('tind')?.remove();
+        appendMsg(esc(data.reply));
+        chatHistory.push({role:'user',content:msg},{role:'assistant',content:data.reply});
+        replied=true;
+      }
+    }catch(e){
+      console.warn('AI chat unavailable, local knowledge base use ho rahi hai:',e.message);
+    }
+
+    if(!replied){
+      // Local knowledge base fallback (Gemini key na ho ya network issue)
+      $('tind')?.remove();
+      appendMsg(getLocalReply(msg));
+    }
+    cs.disabled=false;
+    ci.focus();
   }
 
   cs.addEventListener('click',send);
   ci.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 })();
 
-// ── REVIEWS ── (Improved with validation and error handling)
+// ── REVIEWS ── (Live community feed — server API, localStorage fallback)
 (function(){
   const ni=$('reviewName'),ti=$('reviewText'),sb=$('submitReviewBtn'),rl=$('reviewsList'),sr=$('starRating');
   if(!sb||!rl)return;
-  let sel=0,reviews=lsGet('agri_reviews_pk',[]);
+  const API=window.location.origin+'/api';
+  let sel=0,reviews=[];
   const stars=sr?sr.querySelectorAll('span'):[];
+
+  // Logged-in user ka naam auto-fill
+  try{
+    const prof=JSON.parse(localStorage.getItem('agri_user_profile')||'{}');
+    const autoName=prof.pName||localStorage.getItem('agri_user_name');
+    if(autoName&&ni)ni.value=autoName;
+  }catch(e){}
+
+  function timeAgo(dateStr){
+    const d=new Date(dateStr);const s=Math.floor((Date.now()-d.getTime())/1000);
+    if(isNaN(s))return'';
+    if(s<60)return'abhi';if(s<3600)return Math.floor(s/60)+' min pehle';
+    if(s<86400)return Math.floor(s/3600)+' ghante pehle';return Math.floor(s/86400)+' din pehle';
+  }
+
+  async function loadReviews(){
+    try{
+      const r=await fetch(API+'/reviews');
+      if(!r.ok)throw new Error('feed unavailable');
+      const data=await r.json();
+      reviews=data.reviews.map(rv=>({id:rv._id,name:rv.userName,rating:rv.rating,text:rv.comment,date:new Date(rv.createdAt).toLocaleDateString('en-PK'),ago:timeAgo(rv.createdAt),verified:rv.verified}));
+      renderReviews();
+    }catch(e){
+      reviews=lsGet('agri_reviews_pk',[]);
+      renderReviews();
+    }
+  }
   
   function updateStars(v=sel){stars.forEach(s=>s.classList.toggle('active',+s.dataset.val<=v))}
   
@@ -1888,34 +1998,36 @@ function showToast(msg,type='success'){
     }
     
     if(!isValid)return;
-    
-    // Add review
-    reviews.unshift({
-      id:Date.now(),
-      name,
-      rating:sel,
-      text,
-      date:new Date().toLocaleDateString('en-PK'),
-      timestamp:Date.now()
-    });
-    
-    // Save to localStorage with error handling
-    try{
-      lsSet('agri_reviews_pk',reviews);
-    }catch(e){
-      console.error('Failed to save review:',e);
-      showToast('Failed to save review. Storage might be full.','error');
-      return;
-    }
-    
-    renderReviews();
-    
-    // Reset form
-    ni.value='';ti.value='';sel=0;updateStars();
-    validateField(ni,true);
-    validateField(ti,true);
-    
-    showToast('Review submitted! Shukriya <span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.thumbsUp + '</span>','success');
+
+    sb.disabled=true;
+    // Server par post karein (community feed) — fail hone par local fallback
+    (async()=>{
+      let posted=false;
+      try{
+        const r=await fetch(API+'/reviews',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({rating:sel,comment:text,name})
+        });
+        if(r.ok)posted=true;
+      }catch(e){console.warn('Reviews API unavailable:',e.message)}
+
+      if(posted){
+        await loadReviews();
+      }else{
+        // Offline fallback — sirf is device par
+        reviews.unshift({id:Date.now(),name,rating:sel,text,date:new Date().toLocaleDateString('en-PK'),ago:'abhi',timestamp:Date.now()});
+        try{lsSet('agri_reviews_pk',reviews)}catch(e){}
+        renderReviews();
+      }
+
+      // Reset form
+      ni.value='';ti.value='';sel=0;updateStars();
+      validateField(ni,true);
+      validateField(ti,true);
+      sb.disabled=false;
+
+      showToast(posted?'Review live post ho gaya! Shukriya':'Review locally saved (server offline)','success');
+    })();
   });
 
   function renderReviews(){
@@ -1923,20 +2035,21 @@ function showToast(msg,type='success'){
       rl.innerHTML='<p style="color:var(--muted);padding:10px;text-align:center">No reviews yet. Be the first to share your experience!</p>';
       return;
     }
-    
+
     rl.innerHTML=reviews.map(r=>`
       <div class="review-card-d">
         <div class="rc-head">
-          <span class="rc-name">${esc(r.name)}</span>
-          <span class="rc-date">${r.date}</span>
+          <span class="rc-name">${esc(r.name)}${r.verified?' <span style="color:#2e7d32;font-size:0.72rem">✓ Verified</span>':''}</span>
+          <span class="rc-date">${r.ago||r.date||''}</span>
         </div>
         <div class="rc-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
         <p class="rc-text">"${esc(r.text)}"</p>
       </div>
     `).join('');
   }
-  
-  renderReviews();
+
+  loadReviews();
+  setInterval(loadReviews,45*1000); // community feed live refresh
 })();
 
 // ── SCROLL REVEAL ──
@@ -2102,18 +2215,48 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
   render();
 })();
 
-// ── NEWS SECTION ──
+// ── NEWS SECTION ── (LIVE — Google News RSS via server, har 10 min refresh)
 (function(){
   const grid=$('newsGrid');if(!grid)return;
-  const news=[
-    {tag:'Policy',tagColor:'#1b5e20',title:'Government Announces Rs 50 Billion Kissan Package',desc:'Prime Minister announces historic agricultural support package including subsidized inputs, direct cash transfers, and crop insurance for all small farmers across Pakistan.',date:'July 12, 2025',img:'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600&h=250&fit=crop',url:'https://www.pakistantoday.com.pk/category/agriculture/'},
-    {tag:'Market',tagColor:'#e65100',title:'Wheat Prices Hit Record High in Punjab Mandis',desc:'Wheat prices surge to Rs 4,500/maund in Lahore and Faisalabad mandis due to lower than expected production. Farmers advised to hold stocks.',date:'July 11, 2025',img:'https://images.unsplash.com/photo-1437252611977-07f74518abd7?w=600&h=250&fit=crop',url:'https://zaraimandi.com'},
-    {tag:'Technology',tagColor:'#1565c0',title:'New Drip Irrigation Subsidy Launched for Sindh',desc:'Sindh Agriculture Department announces 60% subsidy on drip irrigation systems. Farmers can apply through local agriculture offices.',date:'July 10, 2025',img:'https://images.unsplash.com/photo-1468421870903-4df1664ac249?w=600&h=250&fit=crop',url:'https://dripirrigationpakistan.com'},
-    {tag:'Weather',tagColor:'#7b1fa2',title:'Monsoon Rains Expected to Start Early This Year',desc:'PMD predicts above-normal monsoon rainfall. Farmers advised to prepare drainage systems and plan sowing accordingly.',date:'July 9, 2025',img:'https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=600&h=250&fit=crop',url:'https://www.pmd.gov.pk'},
-    {tag:'Credit',tagColor:'#00695c',title:'ZTBL Launches Easy Kissan Credit Card Scheme',desc:'Zarai Taraqiati Bank introduces simplified credit card with 4% subsidized interest for seasonal farming needs. Apply at nearest branch.',date:'July 8, 2025',img:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&h=250&fit=crop',url:'https://ztbl.com.pk'},
-    {tag:'Export',tagColor:'#4527a0',title:'Pakistan Rice Exports Cross $2 Billion Mark',desc:'Basmati and non-basmati rice exports reach record levels. Opportunity for farmers to focus on quality rice production.',date:'July 7, 2025',img:'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&h=250&fit=crop',url:'https://www.dawn.com/news/agriculture'},
+  const API=window.location.origin+'/api';
+
+  const newsImgs=[
+    'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600&h=250&fit=crop',
+    'https://images.unsplash.com/photo-1437252611977-07f74518abd7?w=600&h=250&fit=crop',
+    'https://images.unsplash.com/photo-1468421870903-4df1664ac249?w=600&h=250&fit=crop',
+    'https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=600&h=250&fit=crop',
+    'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&h=250&fit=crop',
+    'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&h=250&fit=crop',
+    'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600&h=250&fit=crop',
+    'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=250&fit=crop',
+    'https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=600&h=250&fit=crop'
   ];
-  grid.innerHTML=news.map(n=>`<a href="${n.url}" target="_blank" rel="noopener" class="news-card-d"><div style="height:140px;background:url(${n.img}) center/cover no-repeat #1a6b2a;border-radius:14px 14px 0 0;position:relative"><span class="news-tag" style="position:absolute;top:10px;left:10px;background:${n.tagColor}15;color:${n.tagColor};border:1px solid ${n.tagColor}30">${n.tag}</span></div><div style="padding:16px"><h3 class="news-title-d">${n.title}</h3><p class="news-desc-d">${n.desc}</p><div class="news-date"><span style="display:inline-flex;align-items:center;gap:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${n.date}</span></div></div></a>`).join('');
+
+  function timeAgo(dateStr){
+    const s=Math.floor((Date.now()-new Date(dateStr).getTime())/1000);
+    if(isNaN(s)||s<0)return'';
+    if(s<3600)return Math.max(1,Math.floor(s/60))+' min ago';
+    if(s<86400)return Math.floor(s/3600)+' hours ago';
+    return Math.floor(s/86400)+' days ago';
+  }
+
+  async function loadNews(){
+    try{
+      const r=await fetch(API+'/news');
+      if(!r.ok)throw new Error('News feed unavailable');
+      const data=await r.json();
+      grid.innerHTML=data.news.map((n,i)=>{
+        const tag=n.source||'News';
+        return `<a href="${n.url}" target="_blank" rel="noopener" class="news-card-d"><div style="height:140px;background:url(${newsImgs[i%newsImgs.length]}) center/cover no-repeat #1a6b2a;border-radius:14px 14px 0 0;position:relative"><span class="news-tag" style="position:absolute;top:10px;left:10px;background:#1b5e2015;color:#1b5e20;border:1px solid #1b5e2030">${esc(String(tag).substring(0,28))}</span>${data.live?'<span style="position:absolute;top:10px;right:10px;background:rgba(198,40,40,0.9);color:#fff;font-size:0.62rem;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.06em">LIVE</span>':''}</div><div style="padding:16px"><h3 class="news-title-d">${esc(n.title)}</h3><div class="news-date"><span style="display:inline-flex;align-items:center;gap:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${timeAgo(n.publishedAt)}</span></div></div></a>`;
+      }).join('');
+    }catch(e){
+      console.error('News load error:',e);
+      grid.innerHTML='<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:24px">News feed abhi available nahi. Internet connection check karein.</p>';
+    }
+  }
+
+  loadNews();
+  setInterval(loadNews,10*60*1000);
 })();
 
 // ── VIDEO TUTORIALS ──
@@ -2130,27 +2273,39 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
   grid.innerHTML=videos.map(v=>`<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" class="video-card" style="text-decoration:none;color:inherit"><div class="video-thumb" style="background:url(https://img.youtube.com/vi/${v.id}/mqdefault.jpg) center/cover no-repeat #1a6b2a"><div style="position:absolute;inset:0;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center"><svg width="48" height="48" viewBox="0 0 24 24" fill="white" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="video-info"><h3 class="video-title">${v.title}</h3><p class="video-desc">${v.desc}</p><div class="video-meta"><span style="color:var(--g);font-weight:600">${v.channel}</span><span style="display:inline-flex;align-items:center;gap:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> YouTube</span></div></div></a>`).join('');
 })();
 
-// ── CONTACT FORM ──
+// ── CONTACT FORM ── (Real server POST)
 (function(){
   const sendBtn=$('sendContactBtn'),resultEl=$('contactResult');
   if(!sendBtn)return;
-  sendBtn.addEventListener('click',()=>{
+  sendBtn.addEventListener('click',async()=>{
     const name=$('contactName').value.trim(),email=$('contactEmail').value.trim(),msg=$('contactMsg').value.trim();
+    const subject=$('contactSubject')?$('contactSubject').value:'general';
     if(!name){showToast('Please enter your name.','error');return}
     if(!email||!email.includes('@')){showToast('Please enter valid email.','error');return}
     if(!msg||msg.length<10){showToast('Message must be at least 10 characters.','error');return}
-    sendBtn.disabled=true;sendBtn.textContent='📤 Sending…';
-    setTimeout(()=>{
-      sendBtn.disabled=false;sendBtn.textContent='📤 Send Message';
+    sendBtn.disabled=true;sendBtn.textContent='Sending…';
+    try{
+      const r=await fetch(window.location.origin+'/api/contact',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,email,subject,message:msg,category:subject})
+      });
+      const data=await r.json();
+      if(!r.ok)throw new Error(data.error||'Server error');
       resultEl.style.display='block';resultEl.style.background='#e8f5e9';resultEl.style.color='#1b5e20';resultEl.style.borderLeft='3px solid #2e7d32';
-      resultEl.innerHTML='✅ Message sent successfully! We will get back to you within 24 hours.';
+      resultEl.innerHTML='✅ Message server ko mil gaya! We will get back to you within 24 hours.';
       $('contactName').value='';$('contactEmail').value='';$('contactMsg').value='';
       showToast('Message sent! Shukriya','success');
-    },1200);
+    }catch(e){
+      resultEl.style.display='block';resultEl.style.background='#ffebee';resultEl.style.color='#c62828';resultEl.style.borderLeft='3px solid #c62828';
+      resultEl.innerHTML='❌ Message send nahi ho saka — '+esc(e.message)+'. Dobara try karein.';
+      showToast('Message send failed.','error');
+    }finally{
+      sendBtn.disabled=false;sendBtn.textContent='Send Message';
+    }
   });
 })();
 
-// ── MANDI ALERTS ──
+// ── MANDI ALERTS ── (REAL monitoring — live mandi feed par check hota hai)
 (function(){
   const cropSel=$('alertCrop'),typeSel=$('alertType'),priceIn=$('alertPrice'),addBtn=$('addAlertBtn'),body=$('alertBody');
   if(!addBtn)return;
@@ -2159,15 +2314,55 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
   const upArrow='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>';
   const downArrow='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>';
   const hourglassSvg='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f57f17" stroke-width="2"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>';
+  const bellSvg='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
   const trashSvg='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
+  // Browser notification permission (optional)
+  if('Notification' in window&&Notification.permission==='default'){
+    Notification.requestPermission().catch(function(){});
+  }
+
+  function currentAvgFor(cropName){
+    // Live mandi data se is crop ka best (max) current average
+    const prices=(window.AGRI_LIVE_MANDI||[]).filter(function(p){return p.crop.toLowerCase().indexOf(cropName.toLowerCase())===0||p.crop.toLowerCase().indexOf(cropName.toLowerCase())!==-1});
+    if(!prices.length)return null;
+    const avg=Math.round(prices.reduce(function(s,p){return s+p.modal},0)/prices.length);
+    return avg;
+  }
+
+  function evaluateAlerts(prices){
+    if(!prices||!prices.length)return;
+    let changed=false;
+    alerts.forEach(function(a){
+      if(a.triggered)return;
+      const cur=currentAvgFor(a.crop);
+      if(cur===null)return;
+      a.lastPrice=cur;
+      const hit=a.type==='above'?cur>=a.target:cur<=a.target;
+      if(hit){
+        a.triggered=true;a.triggeredAt=new Date().toLocaleString('en-PK');changed=true;
+        showToast('🔔 PRICE ALERT: '+a.crop+' '+(a.type==='above'?'upar':'neeche')+' Rs '+a.target.toLocaleString('en-PK')+' — abhi Rs '+cur.toLocaleString('en-PK'),'success');
+        if('Notification' in window&&Notification.permission==='granted'){
+          try{new Notification('AgriPortal Price Alert',{body:a.crop+' ab Rs '+cur.toLocaleString('en-PK')+' hai (target: Rs '+a.target.toLocaleString('en-PK')+')'})}catch(e){}
+        }
+      }
+    });
+    if(changed){lsSet('agri_price_alerts',alerts)}
+    render();
+  }
+
+  // Live mandi feed ke har update par alerts evaluate karein
+  document.addEventListener('mandi:update',function(e){evaluateAlerts(e.detail&&e.detail.prices)});
+
   function render(){
-    if(!alerts.length){body.innerHTML='<tr><td colspan="5" style="text-align:center;color:#999;padding:24px">No alerts set. Create one above!</td></tr>';return}
+    if(!alerts.length){body.innerHTML='<tr><td colspan="5" style="text-align:center;color:#999;padding:24px">No alerts set. Create one above — live feed monitor hogi!</td></tr>';return}
     body.innerHTML=alerts.map(function(a,i){
-      var now=new Date().toLocaleTimeString('en-PK');
       var arrow=a.type==='above'?upArrow:downArrow;
       var label=a.type==='above'?'Goes Above':'Goes Below';
-      return '<tr><td><strong>'+a.crop+'</strong></td><td><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">'+arrow+' '+label+'</span></td><td><strong>Rs '+a.target.toLocaleString('en-PK')+'</strong></td><td><span style="color:#f57f17;font-weight:600"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+hourglassSvg+'</span> Monitoring</span><br><small style="color:#999">Set: '+a.created+' | Check: '+now+'</small></td><td><button class="exp-delete" data-i="'+i+'"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+trashSvg+'</span></button></td></tr>';
+      var status=a.triggered
+        ?'<span style="color:#2e7d32;font-weight:700"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+bellSvg+'</span> TRIGGERED</span><br><small style="color:#999">'+esc(a.triggeredAt||'')+'</small>'
+        :'<span style="color:#f57f17;font-weight:600"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+hourglassSvg+'</span> Monitoring live</span><br><small style="color:#999">'+(a.lastPrice?('Abhi: Rs '+a.lastPrice.toLocaleString('en-PK')):'Feed ka intezaar…')+'</small>';
+      return '<tr><td><strong>'+esc(a.crop)+'</strong></td><td><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">'+arrow+' '+label+'</span></td><td><strong>Rs '+a.target.toLocaleString('en-PK')+'</strong></td><td>'+status+'</td><td><button class="exp-delete" data-i="'+i+'"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+trashSvg+'</span></button></td></tr>';
     }).join('');
     body.querySelectorAll('.exp-delete').forEach(function(btn){
       btn.addEventListener('click',function(){alerts.splice(+btn.dataset.i,1);lsSet('agri_price_alerts',alerts);render();showToast('Alert removed.','info')});
@@ -2177,9 +2372,11 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
   addBtn.addEventListener('click',function(){
     var crop=cropSel.value,type=typeSel.value,price=parseFloat(priceIn.value);
     if(!price||price<=0){showToast('Enter valid price.','error');return}
-    alerts.push({id:Date.now(),crop:crop,type:type,target:price,created:new Date().toLocaleDateString('en-PK')});
+    alerts.push({id:Date.now(),crop:crop,type:type,target:price,created:new Date().toLocaleDateString('en-PK'),triggered:false,lastPrice:null});
     lsSet('agri_price_alerts',alerts);priceIn.value='';
-    render();showToast('Price alert set!','success');
+    render();showToast('Price alert set! Live feed monitor ho rahi hai.','success');
+    // Foran ek baar check karein agar feed pehle se loaded hai
+    if(window.AGRI_LIVE_MANDI)evaluateAlerts(window.AGRI_LIVE_MANDI);
   });
   render();
 })();
@@ -2308,7 +2505,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
     var html='<div style="padding:24px">';
     html+='<div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap">';
     html+='<div style="width:56px;height:56px;border-radius:50%;background:'+(isHealthy?'#e8f5e9':'#fff3e0')+';display:flex;align-items:center;justify-content:center;font-size:1.8rem">'+(isHealthy?'<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.check + '</span>':'<span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.warning + '</span>')+'</div>';
-    html+='<div style="flex:1"><h3 style="font-family:Playfair Display,serif;font-size:1.4rem;color:#1c2b1e;margin-bottom:2px">'+(isHealthy?'Crop Appears Healthy!':'AI Diagnosis: '+(d.disease||'Disease Detected')))+'</h3><p style="color:#5a7a5e;font-size:0.85rem">'+(d.diseaseUrdu||'')+'</p></div>';
+    html+='<div style="flex:1"><h3 style="font-family:Playfair Display,serif;font-size:1.4rem;color:#1c2b1e;margin-bottom:2px">'+(isHealthy?'Crop Appears Healthy!':'AI Diagnosis: '+(d.disease||'Disease Detected'))+'</h3><p style="color:#5a7a5e;font-size:0.85rem">'+(d.diseaseUrdu||'')+'</p></div>';
     html+='<div style="text-align:center"><div style="font-family:Playfair Display,serif;font-size:2rem;font-weight:900;color:'+(isHealthy?'#4caf50':sevColor)+'">'+(d.confidence||70)+'%</div><div style="font-size:0.72rem;color:#5a7a5e;text-transform:uppercase;letter-spacing:0.08em">AI Confidence</div></div>';
     html+='</div>';
 
@@ -2839,25 +3036,76 @@ body.dark-mode #profileModal>div{background:#0d1f0f}
 body.dark-mode #profileModal label{color:#a5d6a7}
 </style>
 
-<!-- Hero weather & stats live loader -->
+<!-- Hero weather + quick stats bar + hero stats — sab LIVE polling -->
 <script>
-(async function loadHeroData() {
-  try {
-    const API = window.location.origin + '/api';
-    const city = 'Rawalpindi';
+(function(){
+  const API = window.location.origin + '/api';
+
+  function profileCity(){
+    try{
+      const prof = JSON.parse(localStorage.getItem('agri_user_profile') || '{}');
+      return prof.pDistrict || prof.pTehsil || null;
+    }catch(e){ return null; }
+  }
+
+  // ── Hero weather (har 60s refresh) ──
+  async function loadHeroWeather(){
+    const city = profileCity() || 'Rawalpindi';
+    try {
     const res = await fetch(API + '/weather/' + encodeURIComponent(city));
     if (!res.ok) throw new Error('Weather API failed');
     const data = await res.json();
     const w = data.weather;
     document.getElementById('hwCity').textContent = w.city + ', ' + w.country;
     document.getElementById('hwCondition').textContent = w.description.charAt(0).toUpperCase() + w.description.slice(1) + ' \u2014 ' + w.temp + '\u00B0C';
-    document.getElementById('hwHumidity').textContent = w.humidity + '%';
-    document.getElementById('hwWind').textContent = w.windSpeed + ' km/h';
-    document.getElementById('hwTemp').textContent = w.temp + '\u00B0C';
-  } catch(e) {
-    document.getElementById('hwCity').textContent = 'Weather unavailable';
-    document.getElementById('hwCondition').textContent = 'Check your internet connection';
+      document.getElementById('hwHumidity').textContent = w.humidity + '%';
+      document.getElementById('hwWind').textContent = w.windSpeed + ' km/h';
+      document.getElementById('hwTemp').textContent = w.temp + '\u00B0C';
+      const qsW = document.getElementById('qsWeather');
+      const qsWC = document.getElementById('qsWeatherCity');
+      if (qsW) qsW.textContent = w.temp + '\u00B0C';
+      if (qsWC) qsWC.textContent = w.city + ' (Live)';
+    } catch(e) {
+      document.getElementById('hwCity').textContent = 'Weather unavailable';
+      document.getElementById('hwCondition').textContent = 'Check your internet connection';
+    }
   }
+
+  // ── Quick stats bar (live mandi averages, har 45s) ──
+  async function loadStatsBar(){
+    try {
+      const r = await fetch(API + '/mandi/summary');
+      if (!r.ok) throw new Error('summary failed');
+      const data = await r.json();
+      const find = n => data.summary.find(c => c.crop === n);
+      const set = (id, c) => {
+        const el = document.getElementById(id);
+        if (!el || !c) return;
+        const arrow = c.trend === 'up' ? ' \u25B2' : c.trend === 'down' ? ' \u25BC' : '';
+        el.textContent = 'Rs ' + c.avgPrice.toLocaleString('en-PK') + arrow;
+      };
+      set('qsWheat', find('Wheat'));
+      set('qsRice', find('Rice (Basmati)'));
+      set('qsCotton', find('Cotton'));
+      set('qsTomato', find('Tomato'));
+      set('qsMango', find('Mango'));
+      const hsC = document.getElementById('hsCrops');
+      const hsM = document.getElementById('hsMandis');
+      if (hsC) hsC.textContent = data.totalCrops;
+      if (hsM) hsM.textContent = data.totalPrices;
+      const upd = document.getElementById('statsUpdated');
+      if (upd && data.updatedAt) upd.textContent = '(updated ' + new Date(data.updatedAt).toLocaleTimeString('en-PK', {hour:'2-digit',minute:'2-digit'}) + ')';
+    } catch(e) { console.warn('Stats bar:', e.message); }
+  }
+
+  loadHeroWeather();
+  loadStatsBar();
+  setInterval(loadHeroWeather, 60 * 1000);
+  setInterval(loadStatsBar, 45 * 1000);
+
+  // Footer year dynamic
+  const yr = document.getElementById('dashYear');
+  if (yr) yr.textContent = new Date().getFullYear();
 })();
 </script>
 </body>

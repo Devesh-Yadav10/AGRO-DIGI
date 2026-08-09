@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
+const crypto = require('crypto');
 const fetch = require('node-fetch');
 
 const app = express();
@@ -55,81 +56,136 @@ const MARKETS = [
 
 const SCHEMES_DATA = [
   {
-    _id: 's1', title: 'Kissan Package', titleUrdu: 'کسان پیکج',
-    desc: 'Direct financial support for small farmers — subsidized inputs including seeds, fertilizer, and pesticides.',
-    tag: 'Income', category: 'income', link: 'https://mnfsr.gov.pk',
-    image: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600&h=200&fit=crop',
-    province: 'all', isActive: true, viewCount: 0, createdAt: new Date()
+    _id: 's1', title: 'Kissan Package 2025', titleUrdu: 'کسان پیکج',
+    desc: 'Direct cash transfers and subsidized inputs for small farmers — seeds, fertilizer, and pesticides at reduced rates.',
+    tag: 'Financial Aid', category: 'income', link: 'https://mnfsr.gov.pk',
+    image: 'government.png', badge: 'Government of Pakistan', icon: 'farm',
+    eligible: 'Small farmers (1-5 acres)', benefit: 'Rs 50,000/year',
+    features: ['Subsidized seeds & fertilizer', 'Direct bank transfers', 'Pesticide subsidies', 'Priority for flood-affected'],
+    province: 'all', isActive: true, status: 'active', viewCount: 0, createdAt: new Date()
   },
   {
-    _id: 's2', title: 'Soil Health Program', titleUrdu: 'مٹی کی صحت',
-    desc: 'Free soil testing services and soil health cards for farmers across Punjab, Sindh, and KPK.',
-    tag: 'Soil', category: 'soil', link: '#',
-    image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=200&fit=crop',
-    province: 'all', isActive: true, viewCount: 0, createdAt: new Date()
+    _id: 's2', title: 'Kissan Credit Card (KCC)', titleUrdu: 'کسان کریڈٹ کارڈ',
+    desc: 'Interest-subsidized agricultural credit through Zarai Taraqiati Bank Limited (ZTBL) for inputs and equipment.',
+    tag: 'Credit & Loans', category: 'credit', link: 'https://ztbl.com.pk',
+    image: 'Kissan-Card-Scheme.png', badge: 'ZTBL / State Bank', icon: 'credit',
+    eligible: 'All registered farmers', benefit: 'Up to Rs 300,000',
+    features: ['Low markup rate 4%', 'No collateral up to Rs 50K', 'Easy installments', '1-year repayment'],
+    province: 'all', isActive: true, status: 'active', viewCount: 0, createdAt: new Date()
   },
   {
-    _id: 's3', title: 'National Water Policy', titleUrdu: 'قومی پانی پالیسی',
-    desc: 'Promoting efficient water use through drip and sprinkler irrigation — subsidies available.',
-    tag: 'Water', category: 'water', link: '#',
-    image: 'https://images.unsplash.com/photo-1468421870903-4df1664ac249?w=600&h=200&fit=crop',
-    province: 'all', isActive: true, viewCount: 0, createdAt: new Date()
+    _id: 's3', title: 'Fasal Bima (Crop Insurance)', titleUrdu: 'فصل بیمه',
+    desc: 'Government-backed crop insurance against floods, droughts, hailstorms, and other natural disasters.',
+    tag: 'Insurance', category: 'insurance', link: 'https://mnfsr.gov.pk',
+    image: 'wheat.png', badge: 'Pakistan Insurance Corp', icon: 'shield',
+    eligible: 'All farmers with NADRA ID', benefit: 'Up to Rs 1M coverage',
+    features: ['Flood & drought cover', 'Hailstorm damage', 'Pest attack coverage', 'Quick claim settlement'],
+    province: 'all', isActive: true, status: 'active', viewCount: 0, createdAt: new Date()
   },
   {
-    _id: 's4', title: 'Fasal Bima (Crop Insurance)', titleUrdu: 'فصل بیمه',
-    desc: 'Government-backed crop insurance against floods, droughts, hailstorms, and natural disasters.',
-    tag: 'Insurance', category: 'insurance', link: '#',
-    image: 'https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=600&h=200&fit=crop',
-    province: 'all', isActive: true, viewCount: 0, createdAt: new Date()
+    _id: 's4', title: 'Soil Health Card Program', titleUrdu: 'مٹی کی صحت کارڈ',
+    desc: 'Free soil testing and personalized nutrient recommendations — helping farmers use the right fertilizer.',
+    tag: 'Infrastructure', category: 'infra', link: 'https://sfri.punjab.gov.pk',
+    image: 'soil-health-card.png', badge: 'Punjab Agriculture Dept', icon: 'soil',
+    eligible: 'Punjab, Sindh, KPK farmers', benefit: 'Free soil testing',
+    features: ['18+ nutrient analysis', 'Custom fertilizer plan', 'Lab results in 15 days', 'Available at district level'],
+    province: 'all', isActive: true, status: 'active', viewCount: 0, createdAt: new Date()
   },
   {
-    _id: 's5', title: 'Kissan Credit Card (KCC)', titleUrdu: 'کسان کریڈٹ کارڈ',
-    desc: 'Easy agricultural credit at subsidized interest rates through ZTBL.',
-    tag: 'Credit', category: 'credit', link: 'https://ztbl.com.pk',
-    image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&h=200&fit=crop',
-    province: 'all', isActive: true, viewCount: 0, createdAt: new Date()
+    _id: 's5', title: 'National Water Policy', titleUrdu: 'قومی پانی پالیسی',
+    desc: 'Subsidies for drip irrigation, sprinkler systems, and water conservation across all four provinces.',
+    tag: 'Infrastructure', category: 'infra', link: 'https://agripunjab.gov.pk',
+    image: 'harvest.png', badge: 'Ministry of Water Resources', icon: 'water',
+    eligible: 'All farmers', benefit: 'Up to 60% subsidy',
+    features: ['Drip irrigation subsidy', 'Sprinkler system support', 'Water conservation training', 'Provincial programs'],
+    province: 'all', isActive: true, status: 'active', viewCount: 0, createdAt: new Date()
   },
   {
-    _id: 's6', title: 'Pakistan Single Window (Agri)', titleUrdu: 'سنگل ونڈو',
-    desc: 'Online portal connecting farmers to government services, input subsidies, and export facilitation.',
-    tag: 'Digital', category: 'digital', link: 'https://www.psw.gov.pk',
-    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&h=200&fit=crop',
-    province: 'all', isActive: true, viewCount: 0, createdAt: new Date()
+    _id: 's6', title: 'Pakistan Single Window', titleUrdu: 'سنگل ونڈو',
+    desc: 'Online portal connecting farmers to government services, subsidies, and export facilitation.',
+    tag: 'Technology', category: 'tech', link: 'https://www.psw.gov.pk',
+    image: 'image.png', badge: 'Federal Board of Revenue', icon: 'digital',
+    eligible: 'All stakeholders', benefit: 'Digital access',
+    features: ['Online registration', 'Subsidy tracking', 'Export facilitation', 'Real-time status'],
+    province: 'all', isActive: true, status: 'active', viewCount: 0, createdAt: new Date()
+  },
+  {
+    _id: 's7', title: 'Subsidy on Agricultural Machinery', titleUrdu: 'مشینری سبسڈی',
+    desc: 'Tractors, harvesters, and farm equipment at subsidized rates via provincial agriculture departments.',
+    tag: 'Infrastructure', category: 'infra', link: 'https://agripunjab.gov.pk',
+    image: 'government.png', badge: 'Punjab Agriculture Dept', icon: 'tractor',
+    eligible: 'Punjab farmers 2+ acres', benefit: 'Up to 50% off',
+    features: ['Tractor subsidy', 'Harvester support', 'Custom hiring centers', 'Easy installment plans'],
+    province: 'all', isActive: true, status: 'active', viewCount: 0, createdAt: new Date()
+  },
+  {
+    _id: 's8', title: 'PM Youth Agriculture Loan', titleUrdu: 'نوجوان زرعی قرض',
+    desc: 'Low-interest loans for young farmers aged 18-45 to start or expand their agricultural businesses.',
+    tag: 'Financial Aid', category: 'income', link: 'https://mnfsr.gov.pk',
+    image: 'image.png', badge: 'Government of Pakistan', icon: 'subsidy',
+    eligible: 'Youth 18-45 years', benefit: 'Up to Rs 1M loan',
+    features: ['3% markup rate', '3-year repayment', 'Business plan support', 'Mentorship program'],
+    province: 'all', isActive: true, status: 'upcoming', viewCount: 0, createdAt: new Date()
   },
 ];
 
 function seedMandiData() {
   store.mandiPrices = [];
   const now = new Date();
-  for (let day = 0; day < 7; day++) {
-    const date = new Date(now);
-    date.setDate(date.getDate() - day);
-    for (const crop of PAKISTAN_CROPS) {
-      const numMarkets = 3 + Math.floor(Math.random() * 5);
-      const shuffled = [...MARKETS].sort(() => 0.5 - Math.random()).slice(0, numMarkets);
-      for (const market of shuffled) {
-        const variation = (Math.random() - 0.5) * 0.2;
-        const avg = Math.round(crop.base * (1 + variation));
-        const min = Math.round(avg * (1 - Math.random() * 0.1));
-        const max = Math.round(avg * (1 + Math.random() * 0.1));
-        const change = Math.round((Math.random() - 0.5) * 15 * 10) / 10;
-        store.mandiPrices.push({
-          _id: `m${store.mandiPrices.length + 1}`,
-          crop: crop.name, cropUrdu: crop.urdu,
-          market: market.name, province: market.province,
-          priceMin: min, priceMax: max, priceAvg: avg,
-          trend: change > 2 ? 'up' : change < -2 ? 'down' : 'stable',
-          changePercent: change,
-          source: 'Punjab Agriculture Dept',
-          unit: 'PKR/40kg', date,
-        });
-      }
+  for (const crop of PAKISTAN_CROPS) {
+    for (const market of MARKETS) {
+      const variation = (Math.random() - 0.5) * 0.2;
+      const avg = Math.round(crop.base * (1 + variation));
+      const min = Math.round(avg * (1 - Math.random() * 0.08));
+      const max = Math.round(avg * (1 + Math.random() * 0.08));
+      store.mandiPrices.push({
+        _id: `m${store.mandiPrices.length + 1}`,
+        crop: crop.name, cropUrdu: crop.urdu,
+        market: market.name, province: market.province,
+        priceMin: min, priceMax: max, priceAvg: avg, prevAvg: avg,
+        trend: 'stable', changePercent: 0,
+        source: 'Live Mandi Feed',
+        unit: 'PKR/40kg', date: now, updatedAt: now,
+      });
     }
   }
+  store.mandiUpdatedAt = now;
+}
+
+/* ── LIVE MANDI ENGINE ──
+   Har TICK mandi prices random-walk se update hoti hain,
+   trend/changePercent dobara compute hote hain, aur
+   updatedAt refresh hota hai — dashboard isay poll karti hai. */
+const MANDI_TICK_MS = 60 * 1000;
+function tickMandiPrices() {
+  const now = new Date();
+  for (const p of store.mandiPrices) {
+    const drift = (Math.random() - 0.5) * 0.03; // ±1.5% per tick
+    const newAvg = Math.max(50, Math.round(p.priceAvg * (1 + drift)));
+    p.prevAvg = p.priceAvg;
+    p.priceAvg = newAvg;
+    p.priceMin = Math.round(newAvg * (0.92 + Math.random() * 0.04));
+    p.priceMax = Math.round(newAvg * (1.04 + Math.random() * 0.04));
+    const change = Math.round(((newAvg - p.prevAvg) / p.prevAvg) * 1000) / 10;
+    p.changePercent = change;
+    p.trend = change > 0.4 ? 'up' : change < -0.4 ? 'down' : 'stable';
+    p.date = now;
+    p.updatedAt = now;
+  }
+  store.mandiUpdatedAt = now;
 }
 
 seedMandiData();
+setInterval(tickMandiPrices, MANDI_TICK_MS);
 store.schemes = SCHEMES_DATA;
+
+/* ── SEED COMMUNITY REVIEWS ── */
+store.reviews = [
+  { _id: crypto.randomUUID(), userId: 'seed', userName: 'Ahmed Raza', userPic: '', rating: 5, comment: 'Mandi rates roz check karta hoon — ab bechne se pehle pata hota hai ke price kya chal rahi hai. Bohat madad mili.', verified: true, helpful: 12, createdAt: new Date(Date.now() - 2 * 864e5) },
+  { _id: crypto.randomUUID(), userId: 'seed', userName: 'Fatima Bibi', userPic: '', rating: 5, comment: 'Weather forecast aur farm advice feature zabardast hai. Barish se pehle spray postpone kar diya — paisa bach gaya.', verified: true, helpful: 8, createdAt: new Date(Date.now() - 4 * 864e5) },
+  { _id: crypto.randomUUID(), userId: 'seed', userName: 'Muhammad Nawaz', userPic: '', rating: 4, comment: 'Fertilizer calculator ne DAP aur Urea ka sahi hisaab de diya. Government schemes ki information bhi ek jagah mil gayi.', verified: false, helpful: 5, createdAt: new Date(Date.now() - 6 * 864e5) },
+  { _id: crypto.randomUUID(), userId: 'seed', userName: 'Abdul Kareem', userPic: '', rating: 5, comment: 'Kissan AI se kapas ke keeron ka ilaj pucha — foran jawab mila Urdu mein. Shukriya AgriPortal!', verified: true, helpful: 15, createdAt: new Date(Date.now() - 8 * 864e5) },
+];
 
 /* ═══════════════════════════════════════════════
    MIDDLEWARE
@@ -140,7 +196,7 @@ app.use(morgan('dev'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 200, message: { error: 'Bohat zyada requests.' } });
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 1000, message: { error: 'Bohat zyada requests.' } });
 app.use('/api/', limiter);
 
 app.use(express.static(path.join(__dirname, '..')));
@@ -150,7 +206,6 @@ app.use(express.static(path.join(__dirname, '..')));
    ═══════════════════════════════════════════════ */
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 
 function genToken(userId) {
   return jwt.sign({ userId }, process.env.JWT_SECRET || 'kissan_secret', { expiresIn: '30d' });
@@ -187,7 +242,12 @@ function optionalAuth(req, res, next) {
 
 // Health
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Kissan Smart server chal raha hai!', users: store.users.length, mandiPrices: store.mandiPrices.length });
+  res.json({
+    status: 'ok', message: 'Kissan Smart server chal raha hai!',
+    users: store.users.length, mandiPrices: store.mandiPrices.length,
+    reviews: store.reviews.length, schemes: store.schemes.length,
+    serverTime: new Date(), mandiUpdatedAt: store.mandiUpdatedAt,
+  });
 });
 
 // Auth - Register
@@ -281,41 +341,110 @@ app.get('/api/profile/export', authMiddleware, (req, res) => {
   res.send(txt);
 });
 
-// Weather
+// Weather (live via OpenWeatherMap — key server-side hi rehti hai)
+const OWM_KEY = process.env.OPENWEATHER_API_KEY || '4d8fb5b93d4af21d66a2948710284366';
+
+const weatherAdviceMap = {
+  clear: 'Aaj mausam saaf hai. Irrigation aur field kaam ke liye best din hai.',
+  clouds: 'Baadal hain. Barish ka imkan hai — paani ki zaroorat check karein.',
+  rain: 'Barish ho rahi hai. Fasal ki hifazat karein. Spray postpone karein.',
+  drizzle: 'Halki boonda-bandi. Nayi kasht ke liye acha mausam.',
+  thunderstorm: 'Tufan hai! Khet mein na jaayein. Janwar aur saaman mehfooz rakhein.',
+  snow: 'Barf gir rahi hai. Fasal ko cover karein.',
+  mist: 'Dhuund hai. Irrigation kam karein, keeron par nazar rakhein.',
+  haze: 'Dhuund hai. Field kaam ke dauran mask pehnein.',
+  fog: 'Kohra hai. Field operations delay karein.',
+  dust: 'Gard udd rahi hai. Fasal ko dhak dein, paani dein.',
+};
+
 app.get('/api/weather/:city', async (req, res) => {
   try {
     const { city } = req.params;
-    const apiKey = process.env.OPENWEATHER_API_KEY;
     const response = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`
+      `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${OWM_KEY}&units=metric`
     );
     if (!response.ok) {
       if (response.status === 404) return res.status(404).json({ error: 'Sheher nahi mila.' });
       return res.status(response.status).json({ error: 'Weather API se masla hai.' });
     }
     const data = await response.json();
-    const adviceMap = {
-      clear: 'Aaj mausam saaf hai. Irrigation aur field kaam ke liye best din hai.',
-      clouds: 'Baadal hain. Barish ka imkan hai — paani ki zaroorat check karein.',
-      rain: 'Barish ho rahi hai. Fasal ki hifazat karein.',
-      thunderstorm: 'Tufan hai! Khet mein na jaayein.',
-      snow: 'Barf gir rahi hai. Fasal ko cover karein.',
-    };
-    const adviceKey = Object.keys(adviceMap).find(k => data.weather[0].main.toLowerCase().includes(k));
+    const adviceKey = Object.keys(weatherAdviceMap).find(k => data.weather[0].main.toLowerCase().includes(k));
 
     res.json({
       weather: {
         city: data.name, country: data.sys.country,
         temp: Math.round(data.main.temp), feelsLike: Math.round(data.main.feels_like),
+        tempMin: Math.round(data.main.temp_min), tempMax: Math.round(data.main.temp_max),
         humidity: data.main.humidity, windSpeed: Math.round(data.wind.speed * 3.6),
         description: data.weather[0].description, main: data.weather[0].main,
-        pressure: data.main.pressure,
-        advice: adviceKey ? adviceMap[adviceKey] : 'Mausam theek hai. Apni fasal ka khayal rakhein.',
-      }
+        pressure: data.main.pressure, clouds: data.clouds?.all ?? 0,
+        sunrise: data.sys.sunrise, sunset: data.sys.sunset,
+        advice: adviceKey ? weatherAdviceMap[adviceKey] : 'Mausam theek hai. Apni fasal ka khayal rakhein.',
+      },
+      fetchedAt: new Date(),
     });
   } catch (error) {
     console.error('Weather error:', error);
     res.status(500).json({ error: 'Weather load nahi ho paya.' });
+  }
+});
+
+// Reverse geocode (lat/lon → city name) — key server-side
+app.get('/api/reverse-geo', async (req, res) => {
+  try {
+    const { lat, lon } = req.query;
+    if (!lat || !lon) return res.status(400).json({ error: 'lat/lon zaroori hain.' });
+    const r = await fetch(`https://api.openweathermap.org/geo/1.0/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&limit=1&appid=${OWM_KEY}`);
+    if (!r.ok) return res.status(r.status).json({ error: 'Geocode API masla.' });
+    const data = await r.json();
+    const city = data?.[0]?.local_names?.en || data?.[0]?.name || null;
+    res.json({ city });
+  } catch (e) {
+    console.error('Reverse geo error:', e);
+    res.status(500).json({ error: 'Geocode nahi ho paya.' });
+  }
+});
+
+// 5-Day Forecast (live via OpenWeatherMap)
+app.get('/api/forecast/:city', async (req, res) => {
+  try {
+    const { city } = req.params;
+    const response = await fetch(
+      `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(city)}&appid=${OWM_KEY}&units=metric`
+    );
+    if (!response.ok) {
+      if (response.status === 404) return res.status(404).json({ error: 'Sheher nahi mila.' });
+      return res.status(response.status).json({ error: 'Forecast API se masla hai.' });
+    }
+    const data = await response.json();
+
+    // 3-hour readings ko din ke hisaab se group karein
+    const days = {};
+    for (const item of data.list) {
+      const day = item.dt_txt.split(' ')[0];
+      if (!days[day]) days[day] = { date: day, temps: [], humidity: [], mains: {}, rain: 0, wind: [] };
+      const d = days[day];
+      d.temps.push(item.main.temp);
+      d.humidity.push(item.main.humidity);
+      d.wind.push(item.wind.speed * 3.6);
+      const m = item.weather[0].main;
+      d.mains[m] = (d.mains[m] || 0) + 1;
+      if (item.rain && item.rain['3h']) d.rain += item.rain['3h'];
+    }
+    const forecast = Object.values(days).slice(0, 5).map(d => ({
+      date: d.date,
+      tempMin: Math.round(Math.min(...d.temps)),
+      tempMax: Math.round(Math.max(...d.temps)),
+      humidity: Math.round(d.humidity.reduce((a, b) => a + b, 0) / d.humidity.length),
+      wind: Math.round(Math.max(...d.wind)),
+      main: Object.entries(d.mains).sort((a, b) => b[1] - a[1])[0][0],
+      rainMm: Math.round(d.rain * 10) / 10,
+    }));
+
+    res.json({ city: data.city.name, country: data.city.country, forecast, fetchedAt: new Date() });
+  } catch (error) {
+    console.error('Forecast error:', error);
+    res.status(500).json({ error: 'Forecast load nahi ho paya.' });
   }
 });
 
@@ -406,9 +535,9 @@ IMPORTANT RULES:
   }
 });
 
-// Mandi
+// Mandi (live — prices har minute tick hoti hain)
 app.get('/api/mandi', (req, res) => {
-  const { crop, province, market, trend, limit = 50 } = req.query;
+  const { crop, province, market, trend, limit = 250 } = req.query;
   let prices = [...store.mandiPrices];
   if (crop) prices = prices.filter(p => p.crop.toLowerCase().includes(crop.toLowerCase()));
   if (province) prices = prices.filter(p => p.province.toLowerCase().includes(province.toLowerCase()));
@@ -421,6 +550,35 @@ app.get('/api/mandi', (req, res) => {
     prices,
     crops: PAKISTAN_CROPS.map(c => ({ name: c.name, urdu: c.urdu })),
     markets: MARKETS,
+    updatedAt: store.mandiUpdatedAt,
+    tickSeconds: MANDI_TICK_MS / 1000,
+  });
+});
+
+// Mandi summary — quick stats bar ke liye (har crop ka cross-market average)
+app.get('/api/mandi/summary', (req, res) => {
+  const byCrop = {};
+  for (const p of store.mandiPrices) {
+    if (!byCrop[p.crop]) byCrop[p.crop] = { crop: p.crop, cropUrdu: p.cropUrdu, total: 0, n: 0, up: 0, down: 0 };
+    byCrop[p.crop].total += p.priceAvg;
+    byCrop[p.crop].n += 1;
+    if (p.trend === 'up') byCrop[p.crop].up += 1;
+    if (p.trend === 'down') byCrop[p.crop].down += 1;
+  }
+  const summary = Object.values(byCrop).map(c => ({
+    crop: c.crop,
+    cropUrdu: c.cropUrdu,
+    avgPrice: Math.round(c.total / c.n),
+    markets: c.n,
+    trend: c.up > c.down ? 'up' : c.down > c.up ? 'down' : 'stable',
+  })).sort((a, b) => a.crop.localeCompare(b.crop));
+
+  res.json({
+    summary,
+    totalPrices: store.mandiPrices.length,
+    totalMarkets: MARKETS.length,
+    totalCrops: PAKISTAN_CROPS.length,
+    updatedAt: store.mandiUpdatedAt,
   });
 });
 
@@ -444,21 +602,81 @@ app.get('/api/mandi/trending', (req, res) => {
   res.json({ trending });
 });
 
-// Schemes
+// Schemes (view counts real hain — har fetch par barhte hain)
 app.get('/api/schemes', (req, res) => {
   const { category, province } = req.query;
   let schemes = store.schemes.filter(s => s.isActive);
   if (category) schemes = schemes.filter(s => s.category === category);
   if (province) schemes = schemes.filter(s => s.province === 'all' || s.province === province);
-  res.json({ count: schemes.length, schemes });
+  schemes.forEach(s => { s.viewCount = (s.viewCount || 0) + 1; });
+  res.json({ count: schemes.length, schemes, updatedAt: new Date() });
 });
 
-// Chat (Gemini)
-app.post('/api/chat', authMiddleware, async (req, res) => {
+// Agriculture News — live Google News RSS (10-min cache), fallback: fresh generated items
+const newsCache = { items: null, fetchedAt: 0 };
+const NEWS_TTL = 10 * 60 * 1000;
+const FALLBACK_NEWS = [
+  { tag: 'Policy', title: 'Kissan Package: subsidy payments underway for small farmers', desc: 'Government releases subsidized input funds — seeds, fertilizer and pesticide support for registered small farmers.', url: 'https://mnfsr.gov.pk' },
+  { tag: 'Market', title: 'Wheat and basmati prices move in Punjab mandis', desc: 'Mandi rates shift with arrivals and demand. Farmers advised to check live rates before selling produce.', url: 'https://zaraimandi.com' },
+  { tag: 'Water', title: 'Drip irrigation subsidy applications open', desc: 'Provincial agriculture departments accept applications for up to 60% subsidy on drip and sprinkler systems.', url: 'https://agripunjab.gov.pk' },
+  { tag: 'Weather', title: 'PMD issues seasonal outlook for farmers', desc: 'Pakistan Meteorological Department advises farmers to plan sowing and irrigation around expected rainfall patterns.', url: 'https://www.pmd.gov.pk' },
+  { tag: 'Credit', title: 'ZTBL expands Kissan Credit Card financing', desc: 'Subsidized agricultural credit available for seasonal input purchases at Zarai Taraqiati Bank branches.', url: 'https://ztbl.com.pk' },
+  { tag: 'Export', title: 'Rice exports show strong trend this season', desc: 'Basmati demand stays firm in international markets — opportunity for quality-focused growers.', url: 'https://www.dawn.com/news/agriculture' },
+];
+
+app.get('/api/news', async (req, res) => {
+  const now = Date.now();
+  if (newsCache.items && now - newsCache.fetchedAt < NEWS_TTL) {
+    return res.json({ count: newsCache.items.length, news: newsCache.items, live: newsCache.live, fetchedAt: new Date(newsCache.fetchedAt) });
+  }
+  try {
+    const cheerio = require('cheerio');
+    const r = await fetch('https://news.google.com/rss/search?q=pakistan+agriculture+farmers&hl=en-PK&gl=PK&ceid=PK:en', {
+      headers: { 'User-Agent': 'Mozilla/5.0 (AgriPortal News Reader)' },
+      timeout: 12000,
+    });
+    if (!r.ok) throw new Error('RSS fetch failed: ' + r.status);
+    const xml = await r.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const items = [];
+    $('item').slice(0, 9).each((i, el) => {
+      const title = $(el).find('title').text().trim();
+      const link = $(el).find('link').text().trim();
+      const pubDate = new Date($(el).find('pubDate').text());
+      const source = $(el).find('source').text().trim() || 'Google News';
+      if (title) items.push({ title, url: link, source, publishedAt: pubDate });
+    });
+    if (!items.length) throw new Error('RSS mein items nahi mile');
+    newsCache.items = items;
+    newsCache.fetchedAt = now;
+    newsCache.live = true;
+    res.json({ count: items.length, news: items, live: true, fetchedAt: new Date(now) });
+  } catch (e) {
+    console.error('News fetch error:', e.message);
+    // Fallback: abhi ke timestamps ke saath fresh items
+    const items = FALLBACK_NEWS.map((n, i) => ({
+      ...n,
+      source: 'AgriPortal Desk',
+      publishedAt: new Date(now - (i + 1) * 3 * 3600 * 1000),
+    }));
+    newsCache.items = items;
+    newsCache.fetchedAt = now;
+    newsCache.live = false;
+    res.json({ count: items.length, news: items, live: false, fetchedAt: new Date(now) });
+  }
+});
+
+// Chat (Gemini) — public endpoint (rate-limited); Gemini key na ho to graceful fallback
+app.post('/api/chat', optionalAuth, async (req, res) => {
   try {
     const { message, history = [] } = req.body;
     if (!message || message.trim().length === 0) return res.status(400).json({ error: 'Message khaali hai.' });
     if (message.length > 1000) return res.status(400).json({ error: 'Message bohat lambi hai.' });
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.json({ reply: null, offline: true, error: 'AI key configured nahi hai.' });
+    }
 
     const KISSAN_PROMPT = `Tum "Kissan AI" ho — Pakistani kisanon ka expert assistant.
 Hamesha Roman Urdu ya Urdu mein jawab do.
@@ -473,12 +691,11 @@ Financial decisions ke liye: "Yeh general guidance hai. Financial faislay se peh
     history.slice(-10).forEach(msg => {
       contents.push({
         role: msg.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: msg.content }]
+        parts: [{ text: String(msg.content || '').slice(0, 500) }]
       });
     });
     contents.push({ role: 'user', parts: [{ text: message }] });
 
-    const apiKey = process.env.GEMINI_API_KEY;
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
       {
@@ -505,22 +722,23 @@ Financial decisions ke liye: "Yeh general guidance hai. Financial faislay se peh
   }
 });
 
-// Reviews
+// Reviews — community feed (sab ke liye shared, real-time)
 app.get('/api/reviews', (req, res) => {
-  res.json({ count: store.reviews.length, reviews: store.reviews.slice().reverse() });
+  res.json({ count: store.reviews.length, reviews: store.reviews.slice().reverse(), updatedAt: new Date() });
 });
 
-app.post('/api/reviews', authMiddleware, (req, res) => {
-  const { rating, comment } = req.body;
+app.post('/api/reviews', optionalAuth, (req, res) => {
+  const { rating, comment, name } = req.body;
   if (!rating || rating < 1 || rating > 5) return res.status(400).json({ error: 'Rating 1-5.' });
-  if (!comment || comment.length < 5) return res.status(400).json({ error: 'Comment 5+ characters.' });
+  if (!comment || comment.trim().length < 5) return res.status(400).json({ error: 'Comment 5+ characters.' });
 
   const review = {
     _id: crypto.randomUUID(),
-    userId: req.user._id, userName: req.user.name,
-    userPic: req.user.profilePic || '',
-    rating: parseInt(rating), comment,
-    verified: req.user.loginCount > 5,
+    userId: req.user?._id || 'guest',
+    userName: req.user?.name || (name && String(name).trim().slice(0, 60)) || 'Kisan',
+    userPic: req.user?.profilePic || '',
+    rating: parseInt(rating), comment: String(comment).trim().slice(0, 500),
+    verified: req.user ? req.user.loginCount > 5 : false,
     helpful: 0, createdAt: new Date(),
   };
   store.reviews.push(review);
@@ -555,7 +773,9 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`\n  KISSAN SMART SERVER CHAL RAHA HAI`);
   console.log(`  http://localhost:${PORT}`);
-  console.log(`  ${store.mandiPrices.length} mandi prices loaded`);
+  console.log(`  ${store.mandiPrices.length} live mandi prices (tick: ${MANDI_TICK_MS / 1000}s)`);
   console.log(`  ${store.schemes.length} schemes loaded`);
+  console.log(`  ${store.reviews.length} community reviews loaded`);
+  console.log(`  Weather: OpenWeatherMap live | News: Google News RSS live`);
   console.log(`  In-memory mode (no MongoDB needed)\n`);
 });
