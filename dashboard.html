@@ -1703,6 +1703,7 @@ function showToast(msg,type='success'){
 
   var sc=[];
   var activeCat='all';
+  var schemeRetries=0;
 
   // Live schemes feed from server (view counts real-time)
   async function loadSchemes(){
@@ -1712,10 +1713,12 @@ function showToast(msg,type='success'){
       sc=data.schemes.map(function(s){
         return {cat:s.category,tag:s.tag,title:s.title,desc:s.desc,badge:s.badge||'Government of Pakistan',icon:s.icon||'farm',img:s.image||'government.png',status:s.status||'active',eligible:s.eligible||'All farmers',benefit:s.benefit||'—',features:s.features||[],link:s.link||'#',views:s.viewCount||0};
       });
+      schemeRetries=0;
       renderSchemes(activeCat,searchIn?searchIn.value:'');
     }catch(e){
       console.error('Schemes feed error:',e);
       g.innerHTML='<p style="color:rgba(255,255,255,0.5);grid-column:1/-1;text-align:center;padding:30px">Schemes feed load nahi ho saki. Server check karein.</p>';
+      if(schemeRetries<3){schemeRetries++;setTimeout(loadSchemes,schemeRetries*5000)}
     }
   }
 
@@ -1989,15 +1992,18 @@ function showToast(msg,type='success'){
     if(s<86400)return Math.floor(s/3600)+' ghante pehle';return Math.floor(s/86400)+' din pehle';
   }
 
+  let reviewRetries=0;
   async function loadReviews(){
     try{
       const r=await fetch(API+'/reviews');
       const data=await readApiJson(r,'Reviews feed');
       reviews=data.reviews.map(rv=>({id:rv._id,name:rv.userName,rating:rv.rating,text:rv.comment,date:new Date(rv.createdAt).toLocaleDateString('en-PK'),ago:timeAgo(rv.createdAt),verified:rv.verified}));
+      reviewRetries=0;
       renderReviews();
     }catch(e){
       reviews=lsGet('agri_reviews_pk',[]);
       renderReviews();
+      if(reviewRetries<3){reviewRetries++;setTimeout(loadReviews,reviewRetries*5000)}
     }
   }
   
@@ -2280,6 +2286,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
 (function(){
   const grid=$('newsGrid');if(!grid)return;
   const API=window.location.origin+'/api';
+  let newsRetries=0;
 
   const newsImgs=[
     'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600&h=250&fit=crop',
@@ -2305,6 +2312,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
     try{
       const r=await fetch(API+'/news');
       const data=await readApiJson(r,'News feed');
+      newsRetries=0;
       grid.innerHTML=data.news.map((n,i)=>{
         const tag=n.source||'News';
         return `<a href="${n.url}" target="_blank" rel="noopener" class="news-card-d"><div style="height:140px;background:url(${newsImgs[i%newsImgs.length]}) center/cover no-repeat #1a6b2a;border-radius:14px 14px 0 0;position:relative"><span class="news-tag" style="position:absolute;top:10px;left:10px;background:#1b5e2015;color:#1b5e20;border:1px solid #1b5e2030">${esc(String(tag).substring(0,28))}</span>${data.live?'<span style="position:absolute;top:10px;right:10px;background:rgba(198,40,40,0.9);color:#fff;font-size:0.62rem;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.06em">LIVE</span>':''}</div><div style="padding:16px"><h3 class="news-title-d">${esc(n.title)}</h3><div class="news-date"><span style="display:inline-flex;align-items:center;gap:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${timeAgo(n.publishedAt)}</span></div></div></a>`;
@@ -2312,6 +2320,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
     }catch(e){
       console.error('News load error:',e);
       grid.innerHTML='<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:24px">News feed abhi available nahi. Internet connection check karein.</p>';
+      if(newsRetries<3){newsRetries++;setTimeout(loadNews,newsRetries*5000)}
     }
   }
 
