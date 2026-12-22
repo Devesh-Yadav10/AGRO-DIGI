@@ -1364,6 +1364,36 @@ async function readApiJson(response,label='Service'){
   return data;
 }
 window.readApiJson=readApiJson;
+function weatherCodeInfo(code){
+  if(code===0)return{main:'Clear',description:'clear sky'};
+  if(code<=3)return{main:'Clouds',description:'partly cloudy'};
+  if(code===45||code===48)return{main:'Fog',description:'foggy'};
+  if(code>=51&&code<=57)return{main:'Drizzle',description:'light drizzle'};
+  if(code>=61&&code<=67)return{main:'Rain',description:'rain'};
+  if(code>=71&&code<=77)return{main:'Snow',description:'snow'};
+  if(code>=80&&code<=82)return{main:'Rain',description:'rain showers'};
+  if(code>=85&&code<=86)return{main:'Snow',description:'snow showers'};
+  if(code>=95)return{main:'Thunderstorm',description:'thunderstorm'};
+  return{main:'Clouds',description:'mixed weather'};
+}
+async function fetchOpenMeteo(city){
+  const geoUrl='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city+', Pakistan')+'&count=1&language=en&format=json&countryCode=PK';
+  const geo=await readApiJson(await fetch(geoUrl),'Weather location service');
+  const place=geo.results&&geo.results[0];
+  if(!place)throw new Error('Sheher nahi mila');
+  const fields='temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,cloud_cover,wind_speed_10m';
+  const daily='weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current='+fields+'&daily='+daily+'&timezone=auto&forecast_days=5';
+  const data=await readApiJson(await fetch(url),'Open-Meteo weather');
+  const current=data.current,info=weatherCodeInfo(current.weather_code);
+  const advice=info.main==='Rain'?'Barish hai — spray postpone karein aur drainage check karein.':info.main==='Clear'?'Mausam saaf hai — irrigation aur field work plan kar sakte hain.':'Mausam ko dekh kar irrigation aur spray plan karein.';
+  return{
+    weather:{city:place.name,country:place.country_code||'PK',temp:Math.round(current.temperature_2m),feelsLike:Math.round(current.apparent_temperature),humidity:current.relative_humidity_2m,windSpeed:Math.round(current.wind_speed_10m),description:info.description,main:info.main,clouds:current.cloud_cover,advice:advice},
+    fetchedAt:new Date().toISOString(),
+    forecast:(data.daily.time||[]).map((date,i)=>{const day=weatherCodeInfo(data.daily.weather_code[i]);return{date:date,tempMin:Math.round(data.daily.temperature_2m_min[i]),tempMax:Math.round(data.daily.temperature_2m_max[i]),humidity:current.relative_humidity_2m,main:day.main,rainMm:data.daily.precipitation_sum[i]||0}})
+  };
+}
+window.fetchOpenMeteo=fetchOpenMeteo;
 
 // Toast
 function showToast(msg,type='success'){
@@ -1473,12 +1503,20 @@ function showToast(msg,type='success'){
     }
 
     try{
-      const [wRes,fRes]=await Promise.all([
-        fetch(`${API}/weather/${encodeURIComponent(city)}`),
-        fetch(`${API}/forecast/${encodeURIComponent(city)}`)
-      ]);
-      const wData=await readApiJson(wRes,'Weather service');
-      const fData=fRes.ok?await readApiJson(fRes,'Forecast service'):null;
+      let wData,fData;
+      try{
+        const [wRes,fRes]=await Promise.all([
+          fetch(`${API}/weather/${encodeURIComponent(city)}`),
+          fetch(`${API}/forecast/${encodeURIComponent(city)}`)
+        ]);
+        wData=await readApiJson(wRes,'Weather service');
+        fData=fRes.ok?await readApiJson(fRes,'Forecast service'):null;
+      }catch(proxyError){
+        console.warn('Primary weather proxy unavailable, using Open-Meteo:',proxyError.message);
+        const fallback=await fetchOpenMeteo(city);
+        wData={weather:fallback.weather,fetchedAt:fallback.fetchedAt};
+        fData={forecast:fallback.forecast};
+      }
 
       lastCity=wData.weather.city;
       const w=wData.weather;
@@ -3075,8 +3113,14 @@ body.dark-mode #profileModal label{color:#a5d6a7}
   async function loadHeroWeather(){
     const city = profileCity() || 'Rawalpindi';
     try {
-    const res = await fetch(API + '/weather/' + encodeURIComponent(city));
-    const data = await window.readApiJson(res,'Weather service');
+    let data;
+    try{
+      const res = await fetch(API + '/weather/' + encodeURIComponent(city));
+      data = await window.readApiJson(res,'Weather service');
+    }catch(proxyError){
+      const fallback=await window.fetchOpenMeteo(city);
+      data={weather:fallback.weather};
+    }
     const w = data.weather;
     document.getElementById('hwCity').textContent = w.city + ', ' + w.country;
     document.getElementById('hwCondition').textContent = w.description.charAt(0).toUpperCase() + w.description.slice(1) + ' \u2014 ' + w.temp + '\u00B0C';
