@@ -1345,6 +1345,7 @@ document.getElementById('logoutBtn').addEventListener('click', async()=>{
 <!-- ════════════════════════════════════
      DASHBOARD JAVASCRIPT
 ════════════════════════════════════ -->
+<script src="api-config.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -1477,7 +1478,7 @@ function showToast(msg,type='success'){
 
 // ── WEATHER ── (Live via server proxy — OpenWeatherMap key sirf server par)
 (function(){
-  const API=window.location.origin+'/api';
+  const API=window.AGRI_API_BASE;
   const btn=$('getWeatherBtn'),ci=$('cityInput');
   if(!btn)return;
   btn.addEventListener('click',()=>fw());
@@ -1593,7 +1594,7 @@ function showToast(msg,type='success'){
 
 // ── MANDI ── (LIVE — server feed se har 30s poll, prices har minute tick)
 (function(){
-  const API=window.location.origin+'/api';
+  const API=window.AGRI_API_BASE;
   const CROP_CAT={
     'Wheat':'grain','Rice (Basmati)':'grain','Maize':'grain','Gram':'grain','Pea':'grain',
     'Potato':'vegetable','Onion':'vegetable','Tomato':'vegetable','Chili':'vegetable','Garlic':'vegetable',
@@ -1708,7 +1709,7 @@ function showToast(msg,type='success'){
   // Live schemes feed from server (view counts real-time)
   async function loadSchemes(){
     try{
-      var r=await fetch(window.location.origin+'/api/schemes');
+      var r=await fetch(window.AGRI_API_BASE+'/schemes');
       var data=await readApiJson(r,'Schemes feed');
       sc=data.schemes.map(function(s){
         return {cat:s.category,tag:s.tag,title:s.title,desc:s.desc,badge:s.badge||'Government of Pakistan',icon:s.icon||'farm',img:s.image||'government.png',status:s.status||'active',eligible:s.eligible||'All farmers',benefit:s.benefit||'—',features:s.features||[],link:s.link||'#',views:s.viewCount||0};
@@ -1940,7 +1941,7 @@ function showToast(msg,type='success'){
     try{
       const ctrl=new AbortController();
       const timeout=setTimeout(()=>ctrl.abort(),20000);
-      const r=await fetch(window.location.origin+'/api/chat',{
+      const r=await fetch(window.AGRI_API_BASE+'/chat',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({message:msg,history:chatHistory.slice(-10)}),
@@ -1974,7 +1975,7 @@ function showToast(msg,type='success'){
 (function(){
   const ni=$('reviewName'),ti=$('reviewText'),sb=$('submitReviewBtn'),rl=$('reviewsList'),sr=$('starRating');
   if(!sb||!rl)return;
-  const API=window.location.origin+'/api';
+  const API=window.AGRI_API_BASE;
   let sel=0,reviews=[];
   const stars=sr?sr.querySelectorAll('span'):[];
 
@@ -2285,7 +2286,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
 // ── NEWS SECTION ── (LIVE — Google News RSS via server, har 10 min refresh)
 (function(){
   const grid=$('newsGrid');if(!grid)return;
-  const API=window.location.origin+'/api';
+  const API=window.AGRI_API_BASE;
   let newsRetries=0;
 
   const newsImgs=[
@@ -2354,7 +2355,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
     if(!msg||msg.length<10){showToast('Message must be at least 10 characters.','error');return}
     sendBtn.disabled=true;sendBtn.textContent='Sending…';
     try{
-      const r=await fetch(window.location.origin+'/api/contact',{
+      const r=await fetch(window.AGRI_API_BASE+'/contact',{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({name,email,subject,message:msg,category:subject})
       });
@@ -2527,7 +2528,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
 
       progressBar.style.width='50%';
 
-      var API=window.location.origin+'/api/diagnose';
+      var API=window.AGRI_API_BASE+'/diagnose';
       var token=localStorage.getItem('kissan_token');
       var headers={'Content-Type':'application/json'};
       if(token)headers['Authorization']='Bearer '+token;
@@ -3109,7 +3110,7 @@ body.dark-mode #profileModal label{color:#a5d6a7}
 <!-- Hero weather + quick stats bar + hero stats — sab LIVE polling -->
 <script>
 (function(){
-  const API = window.location.origin + '/api';
+  const API = window.AGRI_API_BASE;
 
   function profileCity(){
     try{

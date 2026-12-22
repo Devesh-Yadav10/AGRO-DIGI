@@ -17,7 +17,7 @@
    1. UTILITIES & API HELPER
 ══════════════════════════════════════════════════════════ */
 const $ = id => document.getElementById(id);
-const API_BASE = window.location.origin + '/api';
+const API_BASE = window.AGRI_API_BASE || (window.location.origin + '/api');
 
 async function apiCall(endpoint, options = {}) {
   const token = lsGet('kissan_token');

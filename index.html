@@ -394,6 +394,7 @@
   </div>
 </footer>
 
+<script src="api-config.js"></script>
 <script src="icons.js"></script>
 <script>
   // Navbar scroll
@@ -468,7 +469,7 @@
     // Live community reviews from server
     var liveReviews=[];
     try{
-      var rr=await fetch(window.location.origin+'/api/reviews');
+      var rr=await fetch((window.AGRI_API_BASE||(window.location.origin+'/api'))+'/reviews');
       if(rr.ok){
         var rd=await rr.json();
         liveReviews=(rd.reviews||[]).map(function(rv){

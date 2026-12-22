@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: agro-digi-api-humayun
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: node server/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAKDATAHUB_DEFAULT_MARKET
+        value: lahore
+      - key: PAKDATAHUB_API_KEY
+        sync: false
+      - key: OPENWEATHER_API_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
