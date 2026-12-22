@@ -7,6 +7,9 @@ const rateLimit = require('express-rate-limit');
 const path = require('path');
 const crypto = require('crypto');
 const fetch = require('node-fetch');
+const mongoose = require('mongoose');
+const User = require('./models/User');
+const { connectDatabase, isDatabaseReady } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -211,12 +214,14 @@ function genToken(userId) {
   return jwt.sign({ userId }, process.env.JWT_SECRET || 'kissan_secret', { expiresIn: '30d' });
 }
 
-function authMiddleware(req, res, next) {
+async function authMiddleware(req, res, next) {
   const token = req.header('Authorization')?.replace('Bearer ', '');
   if (!token) return res.status(401).json({ error: 'Login zaroori hai.' });
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'kissan_secret');
-    const user = store.users.find(u => u._id === decoded.userId);
+    const user = isDatabaseReady()
+      ? await User.findById(decoded.userId)
+      : store.users.find(u => u._id === decoded.userId);
     if (!user) return res.status(401).json({ error: 'User nahi mila.' });
     req.user = user;
     next();
@@ -257,25 +262,24 @@ app.post('/api/auth/register', async (req, res) => {
     if (!name || !email || !password) return res.status(400).json({ error: 'Naam, email aur password zaroori hain.' });
     if (password.length < 6) return res.status(400).json({ error: 'Password kam se kam 6 characters ka hona chahiye.' });
 
-    if (store.users.find(u => u.email === email.toLowerCase())) {
+    const existingUser = isDatabaseReady()
+      ? await User.findOne({ email: email.toLowerCase() })
+      : store.users.find(u => u.email === email.toLowerCase());
+    if (existingUser) {
       return res.status(400).json({ error: 'Is email se pehle account ban chuka hai.' });
     }
 
-    const hashedPass = await bcrypt.hash(password, 12);
-    const user = {
-      _id: crypto.randomUUID(),
-      name, email: email.toLowerCase(), password: hashedPass,
-      phone: phone || '', city: city || '', province: province || '',
-      farmSize: farmSize || '', farmUnit: farmUnit || 'acres',
-      crops: crops || [], livestock: livestock || [],
-      language: language || 'ur', profilePic: '',
-      role: 'farmer', notifications: true, darkMode: false,
-      loginCount: 0, lastLogin: null, createdAt: new Date(),
-    };
-    store.users.push(user);
+    let user;
+    if (isDatabaseReady()) {
+      user = await User.create({ name, email, password, phone, city, province, farmSize, farmUnit, crops, livestock, language });
+    } else {
+      const hashedPass = await bcrypt.hash(password, 12);
+      user = { _id: crypto.randomUUID(), name, email: email.toLowerCase(), password: hashedPass, phone: phone || '', city: city || '', province: province || '', farmSize: farmSize || '', farmUnit: farmUnit || 'acres', crops: crops || [], livestock: livestock || [], language: language || 'ur', profilePic: '', role: 'farmer', notifications: true, darkMode: false, loginCount: 0, lastLogin: null, createdAt: new Date() };
+      store.users.push(user);
+    }
 
     const token = genToken(user._id);
-    const { password: _, ...safeUser } = user;
+    const safeUser = isDatabaseReady() ? user.toJSON() : (({ password, ...rest }) => rest)(user);
     res.status(201).json({ message: 'Account ban gaya!', token, user: safeUser });
   } catch (error) {
     console.error('Register error:', error);
@@ -289,17 +293,20 @@ app.post('/api/auth/login', async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ error: 'Email aur password zaroori hain.' });
 
-    const user = store.users.find(u => u.email === email.toLowerCase());
+    const user = isDatabaseReady()
+      ? await User.findOne({ email: email.toLowerCase() })
+      : store.users.find(u => u.email === email.toLowerCase());
     if (!user) return res.status(401).json({ error: 'Email ya password galat hai.' });
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = isDatabaseReady() ? await user.comparePassword(password) : await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(401).json({ error: 'Email ya password galat hai.' });
 
     user.lastLogin = new Date();
     user.loginCount += 1;
+    if (isDatabaseReady()) await user.save();
 
     const token = genToken(user._id);
-    const { password: _, ...safeUser } = user;
+    const safeUser = isDatabaseReady() ? user.toJSON() : (({ password, ...rest }) => rest)(user);
     res.json({ message: 'Login ho gaya!', token, user: safeUser });
   } catch (error) {
     console.error('Login error:', error);
@@ -757,6 +764,9 @@ app.post('/api/contact', (req, res) => {
   res.status(201).json({ message: 'Message mil gaya! Shukriya.' });
 });
 
+// Farm ERP — MongoDB-backed inventory, finance, sales and task records
+app.use('/api/erp', authMiddleware, require('./routes/erp'));
+
 /* ═══════════════════════════════════════════════
    CATCH-ALL
    ═══════════════════════════════════════════════ */
@@ -770,7 +780,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server mein masla.' });
 });
 
-app.listen(PORT, () => {
+connectDatabase().finally(() => app.listen(PORT, () => {
   console.log(`\n  KISSAN SMART SERVER CHAL RAHA HAI`);
   console.log(`  http://localhost:${PORT}`);
   console.log(`  ${store.mandiPrices.length} live mandi prices (tick: ${MANDI_TICK_MS / 1000}s)`);
@@ -778,4 +788,4 @@ app.listen(PORT, () => {
   console.log(`  ${store.reviews.length} community reviews loaded`);
   console.log(`  Weather: OpenWeatherMap live | News: Google News RSS live`);
   console.log(`  In-memory mode (no MongoDB needed)\n`);
-});
+}));

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="AgriPortal Pakistan - Digital platform for Pakistani farmers with live mandi rates, weather forecasts, AI crop advisor, and government schemes."/>
+  <meta name="keywords" content="Pakistan farming, mandi rates, weather, agriculture, kisan, crops, government schemes"/>
+  <meta name="author" content="AgriPortal Pakistan"/>
+  <meta name="theme-color" content="#1a6b2a"/>
+  <title>AgriPortal Pakistan — Kisan's Digital Hub</title>
+  <link rel="icon" type="image/x-icon" href="Kisan-dost-logo.ico"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --g:#1a6b2a;--gm:#2e8b3a;--gl:#4caf50;
+      --gold:#d4a017;--gold-l:#f0c040;
+      --cream:#faf8f2;--dark:#0d1f0f;--text:#1c2b1e;--muted:#5a7a5e;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:var(--dark);color:#fff;overflow-x:hidden}
+    
+    /* Skip link for accessibility */
+    .skip-link:focus{top:0 !important}
+
+    /* ── NAV ── */
+    nav{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:20px 6%;
+      transition:all .35s ease;
+    }
+    nav.scrolled{
+      background:rgba(13,31,15,.96);
+      backdrop-filter:blur(20px);
+      padding:14px 6%;
+      border-bottom:1px solid rgba(212,160,23,.15);
+      box-shadow:0 8px 32px rgba(0,0,0,.3);
+    }
+    .nav-logo{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:#fff;text-decoration:none}
+    .nav-logo span{color:var(--gold)}
+    .nav-links{display:flex;gap:32px;list-style:none}
+    .nav-links a{color:rgba(255,255,255,.7);font-size:.88rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:color .2s}
+    .nav-links a:hover{color:var(--gold)}
+    .nav-cta{display:flex;gap:10px}
+    .btn-ghost{padding:9px 20px;border:1.5px solid rgba(255,255,255,.35);border-radius:6px;color:#fff;font-size:.85rem;font-weight:600;text-decoration:none;transition:all .2s;font-family:'DM Sans',sans-serif}
+    .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:#fff}
+    .btn-cta{padding:9px 22px;border:none;border-radius:6px;background:var(--gold);color:var(--dark);font-size:.85rem;font-weight:700;text-decoration:none;transition:all .2s;font-family:'DM Sans',sans-serif}
+    .btn-cta:hover{background:var(--gold-l);transform:translateY(-1px);box-shadow:0 6px 20px rgba(212,160,23,.4)}
+
+    /* ── HERO ── */
+    .hero{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      position:relative;overflow:hidden;
+    }
+    .hero-bg{
+      position:absolute;inset:0;
+      background:
+        linear-gradient(135deg,rgba(13,31,15,.92) 0%,rgba(26,107,42,.55) 50%,rgba(13,31,15,.88) 100%),
+        url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+    }
+    /* Grain overlay */
+    .hero-bg::after{
+      content:'';position:absolute;inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity:.4;pointer-events:none;
+    }
+    .particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+    .pt{
+      position:absolute;background:var(--gold);border-radius:50%;opacity:0;
+      animation:ptUp var(--d,7s) ease-in infinite;animation-delay:var(--dl,0s);left:var(--x,50%);bottom:-10px;
+    }
+    @keyframes ptUp{0%{opacity:0;transform:translateY(0) scale(1)}20%{opacity:.7}80%{opacity:.2}100%{opacity:0;transform:translateY(-100vh) scale(.3)}}
+
+    .hero-inner{
+      position:relative;z-index:1;text-align:center;padding:0 24px;max-width:960px;
+    }
+    .hero-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      background:rgba(212,160,23,.12);border:1px solid rgba(212,160,23,.35);
+      color:var(--gold-l);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+      padding:7px 20px;border-radius:30px;margin-bottom:32px;
+      opacity:0;animation:fadeD .8s .3s forwards;
+    }
+    .hero-badge .dot{width:7px;height:7px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
+
+    .hero-title{
+      font-family:'Playfair Display',serif;
+      font-size:clamp(3rem,7.5vw,6rem);font-weight:900;line-height:1.05;
+      color:#fff;margin-bottom:18px;
+      opacity:0;animation:fadeD .9s .5s forwards;
+    }
+    .hero-title .line2{
+      display:block;color:var(--gold);font-style:italic;
+      font-size:clamp(2.4rem,6vw,4.8rem);
+    }
+    .hero-urdu{
+      font-size:clamp(1rem,2.5vw,1.35rem);color:rgba(255,255,255,.6);
+      font-style:italic;margin-bottom:10px;
+      opacity:0;animation:fadeD .8s .7s forwards;
+    }
+    .hero-desc{
+      font-size:1.05rem;color:rgba(255,255,255,.58);max-width:580px;margin:0 auto 44px;line-height:1.85;
+      opacity:0;animation:fadeD .8s .9s forwards;
+    }
+    .hero-btns{
+      display:flex;gap:16px;justify-content:center;flex-wrap:wrap;
+      opacity:0;animation:fadeD .8s 1.1s forwards;
+    }
+    .btn-primary-hero{
+      padding:17px 44px;background:var(--gold);color:var(--dark);border:none;border-radius:8px;
+      font-size:1rem;font-weight:700;text-decoration:none;
+      display:inline-flex;align-items:center;gap:8px;
+      transition:all .3s;font-family:'DM Sans',sans-serif;
+    }
+    .btn-primary-hero:hover{background:var(--gold-l);transform:translateY(-3px);box-shadow:0 14px 40px rgba(212,160,23,.5)}
+    .btn-secondary-hero{
+      padding:17px 44px;background:transparent;color:#fff;
+      border:2px solid rgba(255,255,255,.35);border-radius:8px;
+      font-size:1rem;font-weight:600;text-decoration:none;
+      transition:all .3s;font-family:'DM Sans',sans-serif;
+    }
+    .btn-secondary-hero:hover{border-color:#fff;background:rgba(255,255,255,.08);transform:translateY(-3px)}
+
+    .hero-stats{
+      display:flex;gap:56px;justify-content:center;margin-top:72px;flex-wrap:wrap;
+      opacity:0;animation:fadeU .9s 1.4s forwards;
+    }
+    .stat{text-align:center}
+    .stat-num{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--gold)}
+    .stat-label{font-size:.75rem;color:rgba(255,255,255,.45);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+
+    .scroll-cue{
+      position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+      display:flex;flex-direction:column;align-items:center;gap:8px;
+      color:rgba(255,255,255,.35);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+      opacity:0;animation:fadeI 1s 2s forwards;
+    }
+    .mouse{width:22px;height:34px;border:2px solid rgba(255,255,255,.2);border-radius:11px;position:relative}
+    .mouse::after{
+      content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);
+      width:3px;height:8px;background:rgba(255,255,255,.4);border-radius:2px;
+      animation:scroll 1.5s infinite;
+    }
+    @keyframes scroll{0%{top:6px;opacity:1}100%{top:16px;opacity:0}}
+
+    @keyframes fadeD{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeU{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeI{from{opacity:0}to{opacity:1}}
+
+    /* ── WAVE ── */
+    .wave{overflow:hidden;line-height:0;background:var(--dark)}
+    .wave svg{display:block;width:100%}
+
+    /* ── SECTIONS ── */
+    section.light{background:var(--cream);color:var(--text)}
+    section.dark-sec{background:var(--dark);color:#fff}
+    .container{max-width:1180px;margin:0 auto;padding:100px 5%}
+
+    .sec-tag{
+      display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+      padding:6px 16px;border-radius:30px;margin-bottom:14px;
+    }
+    .sec-tag.green{color:var(--g);background:rgba(26,107,42,.09);border:1px solid rgba(26,107,42,.2)}
+    .sec-tag.gold{color:var(--gold);background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.25)}
+    .sec-h{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:900;line-height:1.18;margin-bottom:14px}
+    .sec-p{font-size:1rem;line-height:1.85;max-width:540px;margin:0 auto}
+    .sec-p.muted{color:var(--muted)}
+    .sec-p.light-muted{color:rgba(255,255,255,.5)}
+
+    /* ── FEATURES ── */
+    .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:60px}
+    .feat-card{
+      background:#fff;border-radius:18px;padding:36px 30px;
+      border:1px solid rgba(0,0,0,.05);box-shadow:0 4px 28px rgba(0,0,0,.04);
+      transition:all .35s;position:relative;overflow:hidden;
+    }
+    .feat-card::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,var(--g),var(--gold));opacity:0;transition:opacity .3s;
+    }
+    .feat-card:hover{transform:translateY(-8px);box-shadow:0 24px 56px rgba(26,107,42,.12)}
+    .feat-card:hover::before{opacity:1}
+    .feat-icon{font-size:2.8rem;margin-bottom:18px;display:block}
+    .feat-title{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;color:var(--dark);margin-bottom:9px}
+    .feat-desc{font-size:.91rem;color:var(--muted);line-height:1.72}
+
+    /* ── HOW IT WORKS ── */
+    .how-wrap{max-width:1180px;margin:0 auto;padding:100px 5%}
+    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;margin-top:64px;position:relative}
+    .steps::before{
+      content:'';position:absolute;top:60px;left:10%;right:10%;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(212,160,23,.3),transparent);
+    }
+    .step{text-align:center;padding:32px 20px}
+    .step-num{font-family:'Playfair Display',serif;font-size:4.5rem;font-weight:900;color:rgba(212,160,23,.12);line-height:1}
+    .step-icon{font-size:2.2rem;margin:12px 0;display:block}
+    .step-title{font-family:'Playfair Display',serif;font-size:1.18rem;color:#fff;margin-bottom:9px}
+    .step-desc{font-size:.88rem;color:rgba(255,255,255,.48);line-height:1.72}
+
+    /* ── TESTIMONIALS ── */
+    .testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:60px}
+    .testi-card{
+      background:#fff;padding:32px;border-radius:18px;
+      box-shadow:0 4px 28px rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.05);
+      position:relative;
+    }
+    .testi-card::before{
+      content:'"';font-family:'Playfair Display',serif;font-size:6rem;color:var(--g);opacity:.08;
+      position:absolute;top:6px;left:16px;line-height:1;pointer-events:none;
+    }
+    .stars{color:var(--gold);font-size:1rem;margin-bottom:12px;letter-spacing:2px}
+    .testi-text{font-size:.93rem;line-height:1.82;color:var(--text);font-style:italic;margin-bottom:20px}
+    .testi-author{display:flex;align-items:center;gap:12px}
+    .avatar{width:46px;height:46px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+    .author-name{font-weight:700;font-size:.88rem;color:var(--dark)}
+    .author-role{font-size:.78rem;color:var(--muted)}
+
+    /* ── CTA ── */
+    .cta-sec{
+      background:linear-gradient(135deg,var(--g) 0%,#0b3d14 100%);
+      padding:110px 5%;text-align:center;position:relative;overflow:hidden;
+    }
+    .cta-sec::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:rgba(255,255,255,.03);top:-200px;left:-100px}
+    .cta-sec::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:rgba(255,255,255,.03);bottom:-150px;right:-50px}
+    .cta-h{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,4vw,2.9rem);font-weight:900;color:#fff;margin-bottom:14px;position:relative;z-index:1}
+    .cta-p{color:rgba(255,255,255,.65);font-size:1.02rem;max-width:480px;margin:0 auto 40px;position:relative;z-index:1;line-height:1.8}
+    .cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+
+    /* ── FOOTER ── */
+    footer{background:#060f07;padding:64px 5% 28px}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+    .footer-logo{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:#fff;display:block;margin-bottom:14px}
+    .footer-logo span{color:var(--gold)}
+    .footer-desc{color:rgba(255,255,255,.35);font-size:.85rem;line-height:1.8;max-width:240px}
+    .footer-col h4{color:rgba(255,255,255,.75);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+    .footer-col a{display:block;color:rgba(255,255,255,.38);font-size:.85rem;margin-bottom:9px;text-decoration:none;transition:color .2s}
+    .footer-col a:hover{color:var(--gold)}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.05);padding-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .footer-bottom p{color:rgba(255,255,255,.22);font-size:.78rem}
+
+    /* ── REVEAL ── */
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+    .reveal.vis{opacity:1;transform:translateY(0)}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px){
+      .footer-grid{grid-template-columns:1fr 1fr}
+      .nav-links{display:none}
+    }
+    @media(max-width:640px){
+      .footer-grid{grid-template-columns:1fr}
+      .hero-stats{gap:28px}
+      .btn-ghost{display:none}
+    }
+
+    .goog-te-banner-frame,.goog-te-banner-frame + body{display:none !important;visibility:hidden !important;height:0 !important;overflow:hidden !important}
+    body{top:0 !important;position:static !important}
+    .goog-te-banner-frame + body{position:static !important}
+    .goog-te-banner-frame div,.goog-te-banner-frame iframe{display:none !important;visibility:hidden !important;height:0 !important;max-height:0 !important;overflow:hidden !important}
+    div[id^='google_translate']{display:none !important}
+  </style>
+</head>
+<body>
+
+<!-- Skip navigation for accessibility -->
+<a href="#main-content" class="skip-link" style="position:absolute;top:-40px;left:0;background:var(--gold);color:var(--dark);padding:8px 16px;z-index:1000;text-decoration:none;font-weight:600;transition:top 0.3s">Skip to main content</a>
+
+<!-- NAV -->
+<nav id="nav" aria-label="Main navigation">
+  <a href="index.html" class="nav-logo" aria-label="AgriPortal Home">Agri<span>Portal</span></a>
+  <ul class="nav-links" role="menubar">
+    <li role="none"><a href="#features" role="menuitem">Features</a></li>
+    <li role="none"><a href="#how" role="menuitem">How It Works</a></li>
+    <li role="none"><a href="#reviews" role="menuitem">Reviews</a></li>
+    <li role="none"><a href="dashboard.html" role="menuitem">Dashboard</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="login.html" class="btn-ghost" id="navLogin" aria-label="Login to your account">Login</a>
+    <a href="register.html" class="btn-cta" id="navRegister" aria-label="Create free account">Register Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<main id="main-content">
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="particles" id="pts"></div>
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span>Pakistan's #1 Digital Farm Platform</div>
+    <h1 class="hero-title">
+      Zameen Se Aasman Tak
+      <span class="line2">Empowering Kissan</span>
+    </h1>
+    <p class="hero-urdu">"آپ کا ڈیجیٹل کسان ساتھی — Your Digital Farming Partner"</p>
+    <p class="hero-desc">Real-time mandi rates, AI-powered crop guidance, live weather forecasts, and direct access to government schemes — all in one platform built for Pakistani farmers.</p>
+    <div class="hero-btns">
+      <a href="register.html" class="btn-primary-hero" id="heroRegBtn" aria-label="Start using AgriPortal for free"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg> Start For Free</span></a>
+      <a href="#features" class="btn-secondary-hero" aria-label="Learn about AgriPortal features">Discover Features</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" data-target="125000">0</div><div class="stat-label">Registered Farmers</div></div>
+      <div class="stat"><div class="stat-num" data-target="48">0</div><div class="stat-label">Districts Covered</div></div>
+      <div class="stat"><div class="stat-num" data-target="200">0</div><div class="stat-label">Mandi Rates Daily</div></div>
+      <div class="stat"><div class="stat-num" data-target="98">0</div><div class="stat-label">% Satisfaction</div></div>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="mouse"></div>Scroll</div>
+</section>
+</main>
+
+<div class="wave"><svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:var(--dark)"><path d="M0,40 C360,80 1080,0 1440,40 L1440,60 L0,60 Z" fill="#faf8f2"/></svg></div>
+
+<!-- FEATURES -->
+<section class="light" id="features">
+  <div class="container" style="padding-top:80px;padding-bottom:80px">
+    <div style="text-align:center">
+      <span class="sec-tag green reveal">Everything You Need</span>
+      <h2 class="sec-h reveal" style="color:var(--dark)">Built for Pakistani Farmers</h2>
+      <p class="sec-p muted reveal">AgriPortal brings together the tools, data, and connections that modern farmers need to thrive in today's market.</p>
+    </div>
+    <div class="features-grid" role="list">
+      <div class="feat-card reveal" role="listitem"><span class="feat-icon" aria-hidden="true"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span></span><h3 class="feat-title">Live Mandi Rates</h3><p class="feat-desc">Real-time crop prices from Lahore, Karachi, Faisalabad, Multan, and 40+ mandis — updated daily in PKR per maund.</p></div>
+      <div class="feat-card reveal" role="listitem"><span class="feat-icon" aria-hidden="true"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg></span></span><h3 class="feat-title">Hyperlocal Weather</h3><p class="feat-desc">Precision weather forecasts with farm-specific advice: optimal spray windows, irrigation timing, and harvest conditions.</p></div>
+      <div class="feat-card reveal" role="listitem"><span class="feat-icon" aria-hidden="true"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A5.5 5.5 0 0 0 4 7.5c0 1.3.5 2.6 1.4 3.5"/><path d="M9.5 2A5.5 5.5 0 0 1 15 7.5c0 1.3-.5 2.6-1.4 3.5"/><path d="M5.4 11A5.5 5.5 0 0 0 2 16.5C2 19 4 22 9 22c2 0 3-.5 3-2"/><path d="M18.6 11A5.5 5.5 0 0 1 22 16.5C22 19 20 22 15 22c-2 0-3-.5-3-2"/><path d="M12 2v20"/></svg></span></span><h3 class="feat-title">AI Kissan Assistant</h3><p class="feat-desc">Ask anything about crop diseases, pest control, fertilizer doses, or farming practices — in Urdu or English.</p></div>
+      <div class="feat-card reveal" role="listitem"><span class="feat-icon" aria-hidden="true"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span></span><h3 class="feat-title">Government Schemes</h3><p class="feat-desc">Kissan Package, Fasal Bima, Kissan Credit Card (ZTBL), and all provincial agriculture subsidies — explained simply.</p></div>
+      <div class="feat-card reveal" role="listitem"><span class="feat-icon" aria-hidden="true"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></span><h3 class="feat-title">Live Community Chat</h3><p class="feat-desc">Connect with farmers across Pakistan in real-time. Share experiences, ask questions, and learn from each other.</p></div>
+      <div class="feat-card reveal" role="listitem"><span class="feat-icon" aria-hidden="true"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg></span></span><h3 class="feat-title">Crop Disease Scanner</h3><p class="feat-desc">Describe your crop symptoms and get instant AI-powered diagnosis with treatment recommendations for Pakistan.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wave" style="transform:rotate(180deg);background:var(--cream)"><svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="background:var(--dark)"><path d="M0,40 C360,80 1080,0 1440,40 L1440,60 L0,60 Z" fill="#faf8f2"/></svg></div>
+
+<!-- HOW IT WORKS -->
+<section class="dark-sec" id="how" style="position:relative;overflow:hidden">
+  <div style="position:absolute;top:-180px;right:-180px;width:550px;height:550px;background:radial-gradient(circle,rgba(26,107,42,.25) 0%,transparent 70%);border-radius:50%;pointer-events:none"></div>
+  <div class="how-wrap">
+    <div style="text-align:center">
+      <span class="sec-tag gold reveal">Simple Process</span>
+      <h2 class="sec-h reveal" style="color:#fff;margin-top:8px">How AgriPortal Works</h2>
+      <p class="sec-p light-muted reveal">Getting started is as easy as planting a seed.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="step-num">01</div><span class="step-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span></span><h3 class="step-title">Register Free</h3><p class="step-desc">Create your account with your email. Takes less than 2 minutes. No fees, no hidden charges ever.</p></div>
+      <div class="step reveal"><div class="step-num">02</div><span class="step-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span></span><h3 class="step-title">Set Your Location</h3><p class="step-desc">Tell us your district and crops. We personalize mandi rates, weather, and advice for your region.</p></div>
+      <div class="step reveal"><div class="step-num">03</div><span class="step-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span></span><h3 class="step-title">Access Dashboard</h3><p class="step-desc">Get your personal dashboard with live data, AI advisor, community chat, and government scheme alerts.</p></div>
+      <div class="step reveal"><div class="step-num">04</div><span class="step-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 4 5 4 9c0 2 1 3 2 4l-1 7h14l-1-7c1-1 2-2 2-4 0-4-4-7-8-7z"/><path d="M12 6v6"/><path d="M10 8h4"/></svg></span></span><h3 class="step-title">Grow & Profit</h3><p class="step-desc">Make better decisions with real data. Sell at the right time and maximize your harvest value.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="light" id="reviews">
+  <div class="container" style="padding-top:80px;padding-bottom:80px">
+    <div style="text-align:center">
+      <span class="sec-tag green reveal">Farmer Stories</span>
+      <h2 class="sec-h reveal" style="color:var(--dark);margin-top:8px">What Farmers Say</h2>
+      <p class="sec-p muted reveal" style="margin-top:8px">Real reviews from our farming community</p>
+    </div>
+    <div class="testi-grid" role="list" aria-label="Customer testimonials" id="reviewsGrid">
+      <!-- Filled by JS from localStorage + sample fallback -->
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec">
+  <h2 class="cta-h reveal">Ready to Transform Your Farm?</h2>
+  <p class="cta-p reveal">Join 125,000+ Pakistani farmers who are already growing smarter with AgriPortal.</p>
+  <div class="cta-btns reveal">
+    <a href="register.html" class="btn-primary-hero" id="ctaRegBtn" aria-label="Register for AgriPortal now"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg> Register Now — It's Free</span></a>
+    <a href="login.html" class="btn-secondary-hero" id="ctaLoginBtn" aria-label="Login to existing account">Already a member? Login</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer role="contentinfo">
+  <div class="footer-grid">
+    <div><span class="footer-logo">Agri<span>Portal</span></span><p class="footer-desc">Pakistan's trusted digital platform for farmers — delivering real-time mandi rates, weather, AI assistance, and government scheme info since 2024.</p></div>
+    <div class="footer-col"><h4>Platform</h4><a href="#features">Features</a><a href="dashboard.html">Dashboard</a><a href="register.html">Register</a><a href="login.html">Login</a></div>
+    <div class="footer-col"><h4>Resources</h4><a href="#">Mandi Rates</a><a href="#">Weather</a><a href="#">Govt Schemes</a><a href="#">Crop Guide</a></div>
+    <div class="footer-col"><h4>Contact</h4><a href="#" aria-label="Call us at 0800-15000"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> 0800-15000</span></a><a href="mailto:support@agriportal.gov.pk" aria-label="Email support"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> support@agriportal.gov.pk</span></a><a href="#"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Mon–Sat 8AM–8PM</span></a></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© <span id="yearNow">2025</span> AgriPortal — Government of Pakistan Initiative. All rights reserved.</p>
+    <p><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><path d="M8 5.2C9 4.4 10.4 4 12 4c1.6 0 3 .4 4 1.2"/><path d="M7 8.8C8.2 7.7 10 7 12 7s3.8.7 5 1.8"/></svg> Zameen Se Aasman Tak</span></p>
+  </div>
+</footer>
+
+<script src="icons.js"></script>
+<script>
+  // Navbar scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 50));
+
+  // Dynamic footer year
+  const yrEl = document.getElementById('yearNow');
+  if (yrEl) yrEl.textContent = new Date().getFullYear();
+
+  // Particles
+  const pts = document.getElementById('pts');
+  for(let i=0;i<28;i++){
+    const p = document.createElement('div');
+    p.className='pt';
+    p.style.cssText=`--x:${Math.random()*100}%;--d:${5+Math.random()*8}s;--dl:${Math.random()*9}s;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px`;
+    pts.appendChild(p);
+  }
+
+  // Counter
+  function counter(el, target) {
+    const start = Date.now();
+    const tick = () => {
+      const p = Math.min((Date.now()-start)/2200, 1);
+      const v = Math.round((1-Math.pow(1-p,3))*target);
+      el.textContent = v.toLocaleString('en-PK') + (target>=98 ? '%' : '+');
+      if(p<1) requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  const statsObs = new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){
+      document.querySelectorAll('[data-target]').forEach(el=>counter(el, +el.dataset.target));
+      statsObs.disconnect();
+    }
+  },{threshold:.5});
+  const statsEl = document.querySelector('.hero-stats');
+  if(statsEl) statsObs.observe(statsEl);
+
+  // Scroll reveal
+  const revObs = new IntersectionObserver((entries)=>{
+    entries.forEach((e,i)=>{
+      if(e.isIntersecting){
+        e.target.style.transitionDelay = (i*0.07)+'s';
+        e.target.classList.add('vis');
+        revObs.unobserve(e.target);
+      }
+    });
+  },{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+  // Smart routing: if already registered, guide to login
+  const registered = localStorage.getItem('agri_registered_email');
+  if(registered){
+    const heroReg = document.getElementById('heroRegBtn');
+    const ctaReg  = document.getElementById('ctaRegBtn');
+    const ctaLog  = document.getElementById('ctaLoginBtn');
+    const navReg  = document.getElementById('navRegister');
+    const navLog  = document.getElementById('navLogin');
+    if(heroReg){ heroReg.href='login.html'; heroReg.innerHTML='<span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Login to Dashboard</span>'; heroReg.style.background='transparent'; heroReg.style.border='2px solid rgba(255,255,255,.4)'; heroReg.style.color='#fff'; }
+    if(ctaReg){ ctaReg.href='login.html'; ctaReg.innerHTML='<span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Login to Dashboard</span>'; }
+    if(ctaLog){ ctaLog.href='register.html'; ctaLog.textContent='Create new account →'; }
+    if(navReg){ navReg.href='login.html'; navReg.textContent='Login'; }
+    if(navLog){ navLog.href='register.html'; navLog.textContent='Register Free'; }
+  }
+
+  // ── Load Reviews — LIVE community feed (server), fallback localStorage ──
+  (async function(){
+    var grid=document.getElementById('reviewsGrid');
+    if(!grid)return;
+
+    // Live community reviews from server
+    var liveReviews=[];
+    try{
+      var rr=await fetch(window.location.origin+'/api/reviews');
+      if(rr.ok){
+        var rd=await rr.json();
+        liveReviews=(rd.reviews||[]).map(function(rv){
+          return {name:rv.userName,rating:rv.rating,text:rv.comment,role:'AgriPortal Farmer',date:new Date(rv.createdAt).toLocaleDateString('en-PK'),isUser:rv.verified===true};
+        });
+      }
+    }catch(e){/* offline — fallback neeche */}
+
+    // Sample reviews (fallback)
+    var sampleReviews=[
+      {name:'Muhammad Akram',rating:5,text:'AgriPortal ne meri zindagi badal di. Ab mein sahi waqt par apni fasal bech sakta hun. Mandi rates dekh kar 40% zyada kamai hui is saal.',role:'Wheat Farmer, Faisalabad',icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'},
+      {name:'Rukhsana Bibi',rating:5,text:'The AI assistant helped me identify leaf blight in my rice crop early. I saved my entire 5-acre field. This app is a blessing for us farmers.',role:'Rice Farmer, Gujranwala',icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'},
+      {name:'Ghulam Hussain',rating:5,text:'Kissan Credit Card ki information yahan se mili. ZTBL loan le kar tractor khareedaya. AgriPortal ne humain sarkaari scheme se connect kiya.',role:'Cotton Farmer, Multan',icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'},
+      {name:'Ali Raza',rating:4,text:'Weather forecast bohot accurate hai. Mousam dekh kar spraying ka time decide karta hun. Farmers ke liye bohot useful hai.',role:'Vegetable Farmer, Lahore',icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'},
+      {name:'Fatima Bibi',rating:5,text:'Fertilizer calculator se kitna DAP aur Urea chahiye pata chal gaya. Pehle zyada kharch karta tha, ab save ho raha hai.',role:'Rice Farmer, Sindh',icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'},
+      {name:'Bashir Ahmed',rating:5,text:'Crop disease scanner ne mere aaloo ke paat pe blight pehchan li. Spray karwa liya aur fasal bach gayi. Shukriya AgriPortal!',role:'Potato Farmer, Gujrat',icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
+    ];
+
+    // Try loading user reviews from localStorage
+    var userReviews=[];
+    var userProfile={};
+    try{
+      var stored=localStorage.getItem('agri_reviews_pk');
+      if(stored)userReviews=JSON.parse(stored);
+      var profStore=localStorage.getItem('agri_user_profile');
+      if(profStore)userProfile=JSON.parse(profStore);
+    }catch(e){userReviews=[];userProfile={}}
+
+    // Merge: live community reviews first, phir device ke local, phir samples
+    var allReviews=[];
+    liveReviews.slice(0,4).forEach(function(r){
+      r.icon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+      r.picture='';
+      allReviews.push(r);
+    });
+    if(userReviews.length>0){
+      userReviews.forEach(function(r){
+        var exists=allReviews.some(function(a){return a.name===(r.name||'Anonymous Kisan')});
+        if(exists)return;
+        allReviews.push({
+          name:r.name||'Anonymous Kisan',
+          rating:r.rating||5,
+          text:r.text||'Great platform!',
+          role:'AgriPortal User',
+          icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+          picture:userProfile.picture||'',
+          date:r.date||'',
+          isUser:true
+        });
+      });
+    }
+    // Add sample reviews (avoid duplicates by name)
+    sampleReviews.forEach(function(s){
+      var exists=allReviews.some(function(a){return a.name===s.name});
+      if(!exists)allReviews.push(s);
+    });
+
+    // Show max 6 reviews
+    var toShow=allReviews.slice(0,6);
+
+    grid.innerHTML=toShow.map(function(r){
+      var stars='';
+      for(var i=0;i<5;i++)stars+=i<r.rating?'★':'☆';
+      var dateTag=r.date?'<div style="font-size:0.72rem;color:#999;margin-top:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> '+r.date+'</div>':'';
+      var userBadge=r.isUser?'<span style="display:inline-block;background:#e8f5e9;color:#1a6b2a;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px">✓ Verified User</span>':'';
+      var avatarContent=r.picture?'<img src="'+r.picture+'" alt="'+r.name+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover"/>':r.icon;
+      return '<div class="testi-card reveal" role="listitem"><div class="stars" aria-label="'+r.rating+' out of 5 stars">'+stars+'</div><p class="testi-text">"'+r.text.replace(/"/g,'&quot;')+'"</p><div class="testi-author"><div class="avatar" aria-hidden="true">'+avatarContent+'</div><div><div class="author-name">'+r.name+userBadge+'</div><div class="author-role">'+r.role+'</div>'+dateTag+'</div></div></div>';
+    }).join('');
+
+    // Re-observe new cards for scroll reveal
+    var revObs2=new IntersectionObserver(function(entries){
+      entries.forEach(function(e,i){
+        if(e.isIntersecting){
+          e.target.style.transitionDelay=(i*0.07)+'s';
+          e.target.classList.add('vis');
+          revObs2.unobserve(e.target);
+        }
+      });
+    },{threshold:0.1});
+    grid.querySelectorAll('.reveal').forEach(function(el){revObs2.observe(el)});
+  })();
+</script>
+
+<!-- PWA Service Worker Registration -->
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js')
+    .then(reg=>console.log('SW registered:',reg.scope))
+    .catch(err=>console.log('SW registration failed:',err));
+}
+</script>
+
+<!-- Google Translate -->
+<div id="google_translate_element" style="display:none"></div>
+<div id="translatePanel" style="display:none;position:fixed;bottom:90px;left:24px;z-index:10000;width:280px;background:#fff;border-radius:20px;box-shadow:0 16px 48px rgba(0,0,0,0.25);overflow:hidden;border:1px solid #e0e0e0">
+  <div style="background:linear-gradient(135deg,#1a6b2a,#2e8b3a);padding:16px 20px;display:flex;align-items:center;justify-content:space-between">
+    <span style="color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.95rem"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Translate Page</span></span>
+    <button id="langClose" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center">✕</button>
+  </div>
+  <div style="padding:14px 16px">
+    <select id="langSelect" style="width:100%;padding:12px 14px;border:2px solid #e0e0e0;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:0.9rem;color:#1c2b1e;background:#faf8f2;cursor:pointer;outline:none;appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%231a6b2a'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 12px center">
+      <option value="">Select Language...</option>
+      <option value="ur">Urdu — اردو</option>
+      <option value="pa">Punjabi — پنجابی</option>
+      <option value="sd">Sindhi — سنڌي</option>
+      <option value="ps">Pashto — پښتو</option>
+      <option value="bal">Balochi — بلۆچی</option>
+      <option value="en">English</option>
+      <option value="ar">Arabic — العربية</option>
+      <option value="hi">Hindi — हिन्दी</option>
+      <option value="bn">Bengali — বাংলা</option>
+      <option value="fa">Persian — فارسی</option>
+      <option value="tr">Turkish — Türkçe</option>
+      <option value="zh-CN">Chinese — 中文</option>
+      <option value="ja">Japanese — 日本語</option>
+      <option value="ko">Korean — 한국어</option>
+      <option value="fr">French — Français</option>
+      <option value="de">German — Deutsch</option>
+      <option value="es">Spanish — Español</option>
+      <option value="it">Italian — Italiano</option>
+      <option value="pt">Portuguese — Português</option>
+      <option value="ru">Russian — Русский</option>
+      <option value="th">Thai — ไทย</option>
+      <option value="vi">Vietnamese — Tiếng Việt</option>
+      <option value="id">Bahasa — Indonesia</option>
+      <option value="ms">Malay — Bahasa Melayu</option>
+      <option value="sw">Swahili — Kiswahili</option>
+      <option value="tl">Filipino — Tagalog</option>
+      <option value="ne">Nepali — नेपाली</option>
+      <option value="si">Sinhala — සිංහල</option>
+      <option value="km">Khmer — ភាសាខ្មែរ</option>
+      <option value="lo">Lao — ລາວ</option>
+      <option value="my">Myanmar — မြန်မာ</option>
+      <option value="ka">Georgian — ქართული</option>
+      <option value="am">Amharic — አማርኛ</option>
+      <option value="sw">Swahili — Kiswahili</option>
+      <option value="he">Hebrew — עברית</option>
+      <option value="el">Greek — Ελληνικά</option>
+      <option value="nl">Dutch — Nederlands</option>
+      <option value="pl">Polish — Polski</option>
+      <option value="cs">Czech — Čeština</option>
+      <option value="sv">Swedish — Svenska</option>
+      <option value="da">Danish — Dansk</option>
+      <option value="fi">Finnish — Suomi</option>
+      <option value="no">Norwegian — Norsk</option>
+      <option value="hu">Hungarian — Magyar</option>
+      <option value="ro">Romanian — Română</option>
+      <option value="bg">Bulgarian — Български</option>
+      <option value="uk">Ukrainian — Українська</option>
+      <option value="hr">Croatian — Hrvatski</option>
+      <option value="sk">Slovak — Slovenčina</option>
+      <option value="lt">Lithuanian — Lietuvių</option>
+      <option value="lv">Latvian — Latviešu</option>
+      <option value="et">Estonian — Eesti</option>
+      <option value="cy">Welsh — Cymraeg</option>
+      <option value="ga">Irish — Gaeilge</option>
+      <option value="mt">Maltese — Malti</option>
+    </select>
+  </div>
+  <div style="padding:0 16px 14px">
+    <div id="translateLoading" style="display:none;text-align:center;padding:8px;color:#888;font-size:0.8rem;font-family:'DM Sans',sans-serif">Translating...</div>
+  </div>
+</div>
+<button id="langToggle" style="position:fixed;bottom:24px;left:24px;z-index:10001;padding:14px 24px;background:linear-gradient(135deg,#1a6b2a,#2e8b3a);color:#fff;border:none;border-radius:30px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.9rem;cursor:pointer;box-shadow:0 6px 28px rgba(26,107,42,0.5);display:flex;align-items:center;gap:8px;transition:all 0.3s" title="Translate this page"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Translate</span></button>
+
+<script>
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({pageLanguage:'en',layout:'google.translate.TranslateElement.InlineLayout.SIMPLE',autoDisplay:false,multilanguagePage:true},'google_translate_element');
+}
+var gtScript=document.createElement('script');
+gtScript.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+document.body.appendChild(gtScript);
+
+var langMap={
+  'ur':'auto','pa':'auto','sd':'auto','ps':'auto','bal':'auto','ar':'ar','hi':'hi',
+  'bn':'bn','fa':'fa','tr':'tr','zh-CN':'zh-CN','ja':'ja','ko':'ko','fr':'fr',
+  'de':'de','es':'es','it':'it','pt':'pt','ru':'ru','th':'th','vi':'vi','id':'id',
+  'ms':'ms','sw':'sw','tl':'tl','ne':'ne','si':'si','km':'km','lo':'lo','my':'my',
+  'ka':'ka','am':'am','he':'he','el':'el','nl':'nl','pl':'pl','cs':'cs','sv':'sv',
+  'da':'da','fi':'fi','no':'no','hu':'hu','ro':'ro','bg':'bg','uk':'uk','hr':'hr',
+  'sk':'sk','lt':'lt','lv':'lv','et':'et','cy':'cy','ga':'ga','mt':'mt'
+};
+
+document.getElementById('langToggle').addEventListener('click',function(){
+  var p=document.getElementById('translatePanel');
+  p.style.display=p.style.display==='none'?'block':'none';
+});
+document.getElementById('langClose').addEventListener('click',function(){
+  document.getElementById('translatePanel').style.display='none';
+  document.getElementById('langSelect').value='';
+  var combo=document.querySelector('#google_translate_element .goog-te-combo');
+  if(combo){combo.value='';combo.dispatchEvent(new Event('change'));}
+  document.body.style.top='0';
+});
+document.getElementById('langSelect').addEventListener('change',function(){
+  var lang=this.value;
+  if(!lang)return;
+  document.getElementById('translateLoading').style.display='block';
+  var combo=document.querySelector('#google_translate_element .goog-te-combo');
+  if(combo){
+    combo.value=lang;
+    combo.dispatchEvent(new Event('change'));
+    setTimeout(function(){
+      document.getElementById('translateLoading').style.display='none';
+      hideGoogleBanner();
+    },300);
+  }
+});
+function hideGoogleBanner(){
+  var frames=document.querySelectorAll('.goog-te-banner-frame');
+  frames.forEach(function(f){f.remove()});
+  document.body.style.top='0';
+  document.body.style.position='static';
+  document.body.style.marginTop='0';
+}
+var bannerKiller=new MutationObserver(function(){hideGoogleBanner()});
+bannerKiller.observe(document.body,{childList:true,subtree:true});
+setInterval(hideGoogleBanner,200);
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#translatePanel')&&!e.target.closest('#langToggle')){
+    document.getElementById('translatePanel').style.display='none';
+  }
+});
+</script>
+</body>
+</html>

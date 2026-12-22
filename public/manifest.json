@@ -1,0 +1,25 @@
+{
+  "name": "AgriPortal Pakistan — Kisan's Digital Hub",
+  "short_name": "AgriPortal",
+  "description": "Pakistan's #1 Digital Farming Platform with live mandi rates, weather forecasts, AI crop advisor, and government schemes.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1f0f",
+  "theme_color": "#1a6b2a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "Kisan-dost-logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "Kisan-dost-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["agriculture", "business", "utilities"],
+  "lang": "en",
+  "dir": "ltr"
+}
