@@ -34,8 +34,10 @@ government schemes, and agriculture news.
 - Accuracy-sensitive integrations fail closed instead of fabricating data:
   - Daily mandi prices require `PAKDATAHUB_API_KEY` and come from AMIS Punjab / Sindh
     Agriculture Department data through PakDataHub. Without the key, the API returns 503.
-  - Crop-disease diagnosis requires `GEMINI_API_KEY`; without it, the API returns 503 and
-    never emits a fallback diagnosis.
+  - The dashboard's tomato-disease diagnosis runs locally in the browser with the bundled
+    ONNX model and safety thresholds; images are not uploaded and no paid API key is needed.
+  - The legacy `/api/diagnose` endpoint requires `GEMINI_API_KEY`; without it, that endpoint
+    returns 503 and never emits a fallback diagnosis.
   - `GEMINI_VISION_MODEL` selects the configured Gemini vision-capable model.
   - News uses Google News RSS with hardcoded fallback items.
   - `JWT_SECRET` defaults to a hardcoded value if unset.

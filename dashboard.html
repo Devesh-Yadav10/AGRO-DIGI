@@ -1001,10 +1001,10 @@ div[id^='google_translate']{display:none !important}
 <section class="dsection-dark" id="diagnose-sec" style="background:linear-gradient(135deg,#060f07,#0d2010,#060f07)">
   <div class="container-d">
     <div class="sec-head reveal-d" style="text-align:center">
-      <span class="sec-eyebrow white">AI Crop Doctor</span>
-      <h2 class="sec-title-d light" style="margin-top:8px"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg></span> Crop Disease Diagnosis</h2>
+      <span class="sec-eyebrow white">Free On-Device AI • Tomato</span>
+      <h2 class="sec-title-d light" style="margin-top:8px"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg></span> Tomato Disease Diagnosis</h2>
       <p style="color:rgba(255,255,255,0.5);font-size:0.88rem;margin-top:8px;max-width:600px;margin-left:auto;margin-right:auto">
-        Upload a photo of your damaged crop leaf or plant. Our AI analyzer will detect the disease and suggest treatments and medications.
+        Upload one clear tomato leaf on a plain background. The free AI model runs inside your browser, never uploads the photo, and refuses unsafe guesses.
       </p>
     </div>
     <div class="weather-card reveal-d" style="max-width:900px;margin:0 auto">
@@ -1012,8 +1012,8 @@ div[id^='google_translate']{display:none !important}
       <div id="cropUploadArea" style="border:2.5px dashed #ccc;border-radius:18px;padding:48px 24px;text-align:center;cursor:pointer;transition:all 0.3s;background:rgba(248,251,246,0.5)">
         <div id="uploadPlaceholder">
           <div style="font-size:4rem;margin-bottom:12px"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
-          <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--dark);margin-bottom:8px">Upload Crop Photo</h3>
-          <p style="color:var(--muted);font-size:0.88rem;margin-bottom:16px">Drag & drop a photo of damaged leaves, stems, or fruits — or click to browse</p>
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--dark);margin-bottom:8px">Upload Tomato Leaf Photo</h3>
+          <p style="color:var(--muted);font-size:0.88rem;margin-bottom:16px">One tomato leaf, plain background, even light — drag and drop or click to browse</p>
           <p style="color:var(--muted);font-size:0.75rem">Supported: JPG, PNG, WebP • Max 5MB</p>
           <button style="margin-top:16px;padding:12px 28px;background:var(--g);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:0.9rem;cursor:pointer;font-family:'DM Sans',sans-serif"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span> Choose Photo</button>
         </div>
@@ -1031,8 +1031,8 @@ div[id^='google_translate']{display:none !important}
       <!-- Analysis Loading -->
       <div id="diagnosisLoading" style="display:none;text-align:center;padding:40px 20px">
         <div style="font-size:3rem;margin-bottom:12px;animation:spin 1.5s linear infinite"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg></span></div>
-        <h3 style="font-family:'Playfair Display',serif;color:var(--dark);margin-bottom:6px">Analyzing Crop Image…</h3>
-        <p style="color:var(--muted);font-size:0.85rem">Detecting diseases, pests, and nutrient deficiencies</p>
+        <h3 style="font-family:'Playfair Display',serif;color:var(--dark);margin-bottom:6px">Analyzing On Your Device…</h3>
+        <p style="color:var(--muted);font-size:0.85rem">Loading the free tomato model and applying safety checks</p>
         <div style="width:200px;height:4px;background:#e0e0e0;border-radius:4px;margin:16px auto 0;overflow:hidden">
           <div id="progressBar" style="width:0%;height:100%;background:linear-gradient(90deg,var(--g),var(--gold));border-radius:4px;transition:width 0.4s"></div>
         </div>
@@ -2422,6 +2422,8 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
 <!-- ════════════════════════════════════
      CROP DISEASE DIAGNOSER
 ════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
+<script src="/crop-diagnosis.js"></script>
 <script>
 (function(){
   const uploadArea=document.getElementById('cropUploadArea');
