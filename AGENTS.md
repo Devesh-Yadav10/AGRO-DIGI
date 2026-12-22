@@ -29,15 +29,14 @@ government schemes, and agriculture news.
 
 ## Cursor Cloud specific instructions
 
-- The running `server/server.js` uses an **in-memory store** and does NOT connect to
-  MongoDB, so no database is needed to run or test the app end-to-end. (Mongoose models,
-  `server/routes/*`, and `server/seed.js` exist but are not wired into `server.js`;
-  `npm run seed` is the only thing that needs `MONGODB_URI`.)
-- All external integrations degrade gracefully, so the app is fully usable with no secrets:
-  - Weather uses OpenWeatherMap with a hardcoded fallback key (`OPENWEATHER_API_KEY` to
-    override).
-  - AI chat + crop-disease diagnosis use Google Gemini; without `GEMINI_API_KEY` they
-    return a fallback message instead of failing.
+- `server/server.js` connects to MongoDB when `MONGODB_URI` is configured. ERP data
+  requires MongoDB; temporary auth data may use the in-memory fallback in development.
+- Accuracy-sensitive integrations fail closed instead of fabricating data:
+  - Daily mandi prices require `PAKDATAHUB_API_KEY` and come from AMIS Punjab / Sindh
+    Agriculture Department data through PakDataHub. Without the key, the API returns 503.
+  - Crop-disease diagnosis requires `GEMINI_API_KEY`; without it, the API returns 503 and
+    never emits a fallback diagnosis.
+  - `GEMINI_VISION_MODEL` selects the configured Gemini vision-capable model.
   - News uses Google News RSS with hardcoded fallback items.
   - `JWT_SECRET` defaults to a hardcoded value if unset.
 - Optional env vars go in a git-ignored `.env` at the repo root (loaded by `dotenv`).

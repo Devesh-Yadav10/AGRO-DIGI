@@ -10,6 +10,7 @@ const fetch = require('node-fetch');
 const mongoose = require('mongoose');
 const User = require('./models/User');
 const { connectDatabase, isDatabaseReady } = require('./db');
+const { getLiveMandiPrices } = require('./services/liveMandi');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -29,21 +30,14 @@ const store = {
    SEED DATA
    ═══════════════════════════════════════════════ */
 const PAKISTAN_CROPS = [
-  { name: 'Wheat', urdu: 'گندم', base: 4200 },
-  { name: 'Rice (Basmati)', urdu: 'باسمتی', base: 8500 },
-  { name: 'Cotton', urdu: 'کپاہ', base: 8000 },
-  { name: 'Sugarcane', urdu: 'گنا', base: 400 },
-  { name: 'Maize', urdu: 'مکئی', base: 3800 },
-  { name: 'Potato', urdu: 'آلو', base: 2500 },
-  { name: 'Onion', urdu: 'پیاز', base: 3200 },
-  { name: 'Tomato', urdu: 'ٹماٹر', base: 4500 },
-  { name: 'Mango', urdu: 'آم', base: 2800 },
-  { name: 'Citrus', urdu: 'مالٹا', base: 2200 },
-  { name: 'Gram', urdu: 'چنا', base: 9500 },
-  { name: 'Chili', urdu: 'مرچ', base: 12000 },
-  { name: 'Turmeric', urdu: 'ہلدی', base: 15000 },
-  { name: 'Garlic', urdu: 'لہسن', base: 8000 },
-  { name: 'Pea', urdu: 'مٹر', base: 5500 },
+  { name: 'Wheat', urdu: 'گندم' }, { name: 'Rice (Basmati)', urdu: 'باسمتی' },
+  { name: 'Cotton', urdu: 'کپاہ' }, { name: 'Sugarcane', urdu: 'گنا' },
+  { name: 'Maize', urdu: 'مکئی' }, { name: 'Potato', urdu: 'آلو' },
+  { name: 'Onion', urdu: 'پیاز' }, { name: 'Tomato', urdu: 'ٹماٹر' },
+  { name: 'Mango', urdu: 'آم' }, { name: 'Citrus', urdu: 'مالٹا' },
+  { name: 'Gram', urdu: 'چنا' }, { name: 'Chili', urdu: 'مرچ' },
+  { name: 'Turmeric', urdu: 'ہلدی' }, { name: 'Garlic', urdu: 'لہسن' },
+  { name: 'Pea', urdu: 'مٹر' },
 ];
 
 const MARKETS = [
@@ -133,53 +127,14 @@ const SCHEMES_DATA = [
 ];
 
 function seedMandiData() {
+  // Prices must only come from a verified live source. Never seed fabricated rates.
   store.mandiPrices = [];
-  const now = new Date();
-  for (const crop of PAKISTAN_CROPS) {
-    for (const market of MARKETS) {
-      const variation = (Math.random() - 0.5) * 0.2;
-      const avg = Math.round(crop.base * (1 + variation));
-      const min = Math.round(avg * (1 - Math.random() * 0.08));
-      const max = Math.round(avg * (1 + Math.random() * 0.08));
-      store.mandiPrices.push({
-        _id: `m${store.mandiPrices.length + 1}`,
-        crop: crop.name, cropUrdu: crop.urdu,
-        market: market.name, province: market.province,
-        priceMin: min, priceMax: max, priceAvg: avg, prevAvg: avg,
-        trend: 'stable', changePercent: 0,
-        source: 'Live Mandi Feed',
-        unit: 'PKR/40kg', date: now, updatedAt: now,
-      });
-    }
-  }
-  store.mandiUpdatedAt = now;
+  store.mandiUpdatedAt = null;
 }
 
-/* ── LIVE MANDI ENGINE ──
-   Har TICK mandi prices random-walk se update hoti hain,
-   trend/changePercent dobara compute hote hain, aur
-   updatedAt refresh hota hai — dashboard isay poll karti hai. */
-const MANDI_TICK_MS = 60 * 1000;
-function tickMandiPrices() {
-  const now = new Date();
-  for (const p of store.mandiPrices) {
-    const drift = (Math.random() - 0.5) * 0.03; // ±1.5% per tick
-    const newAvg = Math.max(50, Math.round(p.priceAvg * (1 + drift)));
-    p.prevAvg = p.priceAvg;
-    p.priceAvg = newAvg;
-    p.priceMin = Math.round(newAvg * (0.92 + Math.random() * 0.04));
-    p.priceMax = Math.round(newAvg * (1.04 + Math.random() * 0.04));
-    const change = Math.round(((newAvg - p.prevAvg) / p.prevAvg) * 1000) / 10;
-    p.changePercent = change;
-    p.trend = change > 0.4 ? 'up' : change < -0.4 ? 'down' : 'stable';
-    p.date = now;
-    p.updatedAt = now;
-  }
-  store.mandiUpdatedAt = now;
-}
+/* Mandi prices are fetched from the verified provider on request and cached briefly. */
 
 seedMandiData();
-setInterval(tickMandiPrices, MANDI_TICK_MS);
 store.schemes = SCHEMES_DATA;
 
 /* ── SEED COMMUNITY REVIEWS ── */
@@ -467,8 +422,10 @@ app.post('/api/diagnose', async (req, res) => {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) return res.status(503).json({ error: 'Crop diagnosis model is not configured.' });
+    const visionModel = process.env.GEMINI_VISION_MODEL || 'gemini-2.0-flash';
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(visionModel)}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -486,13 +443,15 @@ RESPOND IN THIS EXACT JSON FORMAT (no markdown, just raw JSON):
   "crops": "affected crops",
   "symptoms": "what you observe in the image",
   "solutions": ["solution 1", "solution 2", "solution 3"],
-  "medications": ["Medicine Name - Rs Price/bag", "Medicine Name - Rs Price"],
+  "medications": ["Active ingredient or treatment option", "Second treatment option if justified"],
   "prevention": "prevention tips",
   "isHealthy": false
 }
 
 IMPORTANT RULES:
-- Give Pakistani-specific medicine names and PKR prices (approximate)
+- Never invent medicine prices, confidence, symptoms, or a diagnosis
+- If the image is unclear or not a crop, set disease to "Inconclusive" and confidence below 40
+- Recommend laboratory/agriculture-extension confirmation for serious cases
 - Include medicines available in Pakistan: Propiconazole, Mancozeb, Carbendazim, Copper Oxychloride, Streptocycline, etc.
 - If the crop looks healthy, set isHealthy: true and disease: "Healthy Crop"
 - Be specific about what you see in the image
@@ -521,21 +480,12 @@ IMPORTANT RULES:
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       diagnosis = JSON.parse(jsonMatch ? jsonMatch[0] : text);
     } catch (e) {
-      diagnosis = {
-        disease: 'Analysis Complete',
-        diseaseUrdu: 'Tajziya mukammal',
-        confidence: 70,
-        severity: 'Medium',
-        crops: 'Unknown',
-        symptoms: text.substring(0, 500),
-        solutions: ['Consult local agriculture extension office'],
-        medications: ['Contact nearest agricultural shop'],
-        prevention: 'Regular monitoring recommended',
-        isHealthy: false,
-      };
+      return res.status(502).json({ error: 'The vision model did not return a verifiable diagnosis. Please retry with a clear photo.' });
     }
-
-    res.json({ diagnosis });
+    if (!diagnosis.disease || !Number.isFinite(Number(diagnosis.confidence))) {
+      return res.status(502).json({ error: 'The vision model response was incomplete. No diagnosis has been shown.' });
+    }
+    res.json({ diagnosis, model: visionModel, analyzedAt: new Date(), disclaimer: 'AI screening is not a laboratory diagnosis. Confirm serious cases with an agriculture extension specialist.' });
   } catch (error) {
     console.error('Diagnose error:', error);
     res.status(500).json({ error: 'Diagnosis mein masla aa gaya.' });
@@ -543,50 +493,40 @@ IMPORTANT RULES:
 });
 
 // Mandi (live — prices har minute tick hoti hain)
-app.get('/api/mandi', (req, res) => {
-  const { crop, province, market, trend, limit = 250 } = req.query;
-  let prices = [...store.mandiPrices];
-  if (crop) prices = prices.filter(p => p.crop.toLowerCase().includes(crop.toLowerCase()));
-  if (province) prices = prices.filter(p => p.province.toLowerCase().includes(province.toLowerCase()));
-  if (market) prices = prices.filter(p => p.market.toLowerCase().includes(market.toLowerCase()));
-  if (trend) prices = prices.filter(p => p.trend === trend);
-  prices = prices.slice(0, parseInt(limit));
-
-  res.json({
-    count: prices.length,
-    prices,
-    crops: PAKISTAN_CROPS.map(c => ({ name: c.name, urdu: c.urdu })),
-    markets: MARKETS,
-    updatedAt: store.mandiUpdatedAt,
-    tickSeconds: MANDI_TICK_MS / 1000,
-  });
+app.get('/api/mandi', async (req, res) => {
+  try {
+    const live = await getLiveMandiPrices(req.query);
+    const prices = live.rows.slice(0, Math.min(Number(req.query.limit) || 250, 500));
+    res.json({ count: prices.length, prices, updatedAt: new Date(live.fetchedAt), live: true, simulated: false, source: 'AMIS Punjab / Sindh Agriculture Department via PakDataHub' });
+  } catch (error) { res.status(error.status || 502).json({ error: error.message, prices: [], live: false, simulated: false }); }
 });
 
 // Mandi summary — quick stats bar ke liye (har crop ka cross-market average)
-app.get('/api/mandi/summary', (req, res) => {
+app.get('/api/mandi/summary', async (req, res) => {
+  try {
+  const live = await getLiveMandiPrices(req.query);
   const byCrop = {};
-  for (const p of store.mandiPrices) {
+  for (const p of live.rows) {
     if (!byCrop[p.crop]) byCrop[p.crop] = { crop: p.crop, cropUrdu: p.cropUrdu, total: 0, n: 0, up: 0, down: 0 };
     byCrop[p.crop].total += p.priceAvg;
     byCrop[p.crop].n += 1;
-    if (p.trend === 'up') byCrop[p.crop].up += 1;
-    if (p.trend === 'down') byCrop[p.crop].down += 1;
   }
   const summary = Object.values(byCrop).map(c => ({
     crop: c.crop,
     cropUrdu: c.cropUrdu,
     avgPrice: Math.round(c.total / c.n),
     markets: c.n,
-    trend: c.up > c.down ? 'up' : c.down > c.up ? 'down' : 'stable',
+    trend: 'unavailable',
   })).sort((a, b) => a.crop.localeCompare(b.crop));
 
   res.json({
     summary,
-    totalPrices: store.mandiPrices.length,
-    totalMarkets: MARKETS.length,
-    totalCrops: PAKISTAN_CROPS.length,
-    updatedAt: store.mandiUpdatedAt,
+    totalPrices: live.rows.length,
+    totalMarkets: new Set(live.rows.map(p => p.market)).size,
+    totalCrops: Object.keys(byCrop).length,
+    updatedAt: new Date(live.fetchedAt), live: true, simulated: false,
   });
+  } catch (error) { res.status(error.status || 502).json({ error: error.message, summary: [], live: false, simulated: false }); }
 });
 
 app.get('/api/mandi/trending', (req, res) => {
@@ -783,7 +723,7 @@ app.use((err, req, res, next) => {
 connectDatabase().finally(() => app.listen(PORT, () => {
   console.log(`\n  KISSAN SMART SERVER CHAL RAHA HAI`);
   console.log(`  http://localhost:${PORT}`);
-  console.log(`  ${store.mandiPrices.length} live mandi prices (tick: ${MANDI_TICK_MS / 1000}s)`);
+  console.log(`  Mandi prices: verified live provider only (simulation disabled)`);
   console.log(`  ${store.schemes.length} schemes loaded`);
   console.log(`  ${store.reviews.length} community reviews loaded`);
   console.log(`  Weather: OpenWeatherMap live | News: Google News RSS live`);

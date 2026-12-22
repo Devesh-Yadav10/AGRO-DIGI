@@ -1579,7 +1579,7 @@ function showToast(msg,type='success'){
       MD=data.prices.map(p=>({
         _id:p._id,crop:p.crop,cropUrdu:p.cropUrdu,market:p.market+' Mandi',province:p.province,
         min:p.priceMin,max:p.priceMax,modal:p.priceAvg,trend:p.trend,change:p.changePercent,
-        cat:CROP_CAT[p.crop]||'grain',updatedAt:p.updatedAt
+        cat:CROP_CAT[p.crop]||'grain',updatedAt:p.updatedAt,unit:p.unit,source:p.source,sourceUrl:p.sourceUrl
       }));
       window.AGRI_LIVE_MANDI=MD;
       document.dispatchEvent(new CustomEvent('mandi:update',{detail:{prices:MD,updatedAt:data.updatedAt}}));
@@ -1610,7 +1610,9 @@ function showToast(msg,type='success'){
       const flash=(prev!==undefined&&prev!==x.modal)?(x.modal>prev?'background:rgba(76,175,80,0.18)':'background:rgba(198,40,40,0.15)'):'';
       const arrow=x.trend==='up'?ICONS.chartUp:x.trend==='down'?ICONS.chartDown:ICONS.chartBar;
       const chg=x.change?` <small style="color:${x.change>0?'#2e7d32':x.change<0?'#c62828':'#888'}">(${x.change>0?'+':''}${x.change}%)</small>`:'';
-      return `<tr style="${flash}transition:background 1s"><td><strong>${esc(x.crop)}</strong><br><small style="color:var(--muted)">${esc(x.cropUrdu||'')}</small></td><td>${esc(x.market)}</td><td style="color:#c0392b">Rs ${x.min.toLocaleString('en-PK')}</td><td style="color:#27ae60">Rs ${x.max.toLocaleString('en-PK')}</td><td><strong>Rs ${x.modal.toLocaleString('en-PK')}</strong>${chg}</td><td style="font-size:1rem">${arrow}</td></tr>`;
+      const min=x.min==null?'Not reported':'Rs '+x.min.toLocaleString('en-PK');
+      const max=x.max==null?'Not reported':'Rs '+x.max.toLocaleString('en-PK');
+      return `<tr style="${flash}transition:background 1s"><td><strong>${esc(x.crop)}</strong><br><small style="color:var(--muted)">${esc(x.cropUrdu||'')}</small></td><td>${esc(x.market)}</td><td style="color:#c0392b">${min}</td><td style="color:#27ae60">${max}</td><td><strong>Rs ${x.modal.toLocaleString('en-PK')}</strong><br><small>${esc(x.unit||'')}</small>${chg}</td><td style="font-size:.72rem;color:#2e7d32">Verified</td></tr>`;
     }).join(''):'<tr><td colspan="6" style="text-align:center;color:#999;padding:24px">No results found.</td></tr>';
     if(d.length>MAX_ROWS){
       mb.innerHTML+=`<tr><td colspan="6" style="text-align:center;color:#1b5e20;padding:12px;font-size:0.82rem;background:#f0f7ee">Showing ${MAX_ROWS} of ${d.length} live rates — search ya filter se apni crop/mandi dekhein</td></tr>`;
@@ -1622,7 +1624,7 @@ function showToast(msg,type='success'){
     const ctx=cv.getContext('2d');
     if(mc)mc.destroy();
     if(!d.length)return;
-    mc=new Chart(ctx,{type:'bar',data:{labels:d.map(x=>x.crop.split('(')[0].trim()+' — '+x.market.split(' ')[0]),datasets:[{label:'Min Rs',data:d.map(x=>x.min),backgroundColor:'rgba(46,125,50,0.6)',borderColor:'#2e7d32',borderWidth:1.5,borderRadius:4},{label:'Max Rs',data:d.map(x=>x.max),backgroundColor:'rgba(255,179,0,0.6)',borderColor:'#ffb300',borderWidth:1.5,borderRadius:4},{label:'Modal Rs',data:d.map(x=>x.modal),backgroundColor:'rgba(30,136,229,0.6)',borderColor:'#1e88e5',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,plugins:{legend:{position:'top'},title:{display:true,text:'Live Crop Rates (Rs / 40kg)',font:{size:12}}},scales:{y:{ticks:{callback:v=>'Rs '+v.toLocaleString('en-PK')}}}}});
+    mc=new Chart(ctx,{type:'bar',data:{labels:d.map(x=>x.crop.split('(')[0].trim()+' — '+x.market.split(' ')[0]),datasets:[{label:'Verified FQP',data:d.map(x=>x.modal),backgroundColor:'rgba(30,136,229,0.6)',borderColor:'#1e88e5',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,plugins:{legend:{position:'top'},title:{display:true,text:'Official wholesale fair-quality price (see row unit)',font:{size:12}}},scales:{y:{ticks:{callback:v=>'Rs '+v.toLocaleString('en-PK')}}}}});
   }
   ms.addEventListener('input',debounce(render,250));
   mf.addEventListener('change',()=>render());
@@ -1877,7 +1879,7 @@ function showToast(msg,type='success'){
     typing.appendChild(tb);cm.appendChild(typing);cm.scrollTop=cm.scrollHeight;
   }
 
-  // ── REAL AI CHAT via server (Gemini) — offline hone par local knowledge base ──
+  // ── REAL AI CHAT via server (Gemini); never fabricate an offline answer ──
   const chatHistory=[];
 
   async function send(){
@@ -1904,13 +1906,12 @@ function showToast(msg,type='success'){
         replied=true;
       }
     }catch(e){
-      console.warn('AI chat unavailable, local knowledge base use ho rahi hai:',e.message);
+      console.warn('AI chat unavailable:',e.message);
     }
 
     if(!replied){
-      // Local knowledge base fallback (Gemini key na ho ya network issue)
       $('tind')?.remove();
-      appendMsg(getLocalReply(msg));
+      appendMsg('AI service abhi verified response nahi de sakti. Koi jawab generate nahi kiya gaya.');
     }
     cs.disabled=false;
     ci.focus();
