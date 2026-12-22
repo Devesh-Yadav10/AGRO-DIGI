@@ -1353,6 +1353,17 @@ function lsGet(k,fb=null){try{const r=localStorage.getItem(k);return r!==null?JS
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 function debounce(fn,d=300){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),d)}}
 function timeNow(){return new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'})}
+async function readApiJson(response,label='Service'){
+  const contentType=(response.headers.get('content-type')||'').toLowerCase();
+  if(!contentType.includes('application/json')){
+    throw new Error(label+' abhi available nahi. Server restart ya deployment check karein');
+  }
+  let data;
+  try{data=await response.json()}catch(e){throw new Error(label+' ne invalid response bheja')}
+  if(!response.ok)throw new Error((data&&data.error)||label+' request fail ho gayi');
+  return data;
+}
+window.readApiJson=readApiJson;
 
 // Toast
 function showToast(msg,type='success'){
@@ -1466,9 +1477,8 @@ function showToast(msg,type='success'){
         fetch(`${API}/weather/${encodeURIComponent(city)}`),
         fetch(`${API}/forecast/${encodeURIComponent(city)}`)
       ]);
-      const wData=await wRes.json();
-      if(!wRes.ok)throw new Error(wData.error||'Weather service unavailable');
-      const fData=fRes.ok?await fRes.json():null;
+      const wData=await readApiJson(wRes,'Weather service');
+      const fData=fRes.ok?await readApiJson(fRes,'Forecast service'):null;
 
       lastCity=wData.weather.city;
       const w=wData.weather;
@@ -1531,7 +1541,7 @@ function showToast(msg,type='success'){
     navigator.geolocation.getCurrentPosition(
       pos=>{
         fetch(`${API}/reverse-geo?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
-          .then(r=>r.json()).then(g=>{
+          .then(r=>readApiJson(r,'Location service')).then(g=>{
             geoCity=true;ci.value=g.city||'Lahore';fw();
           }).catch(()=>{ci.value='Lahore';fw();});
       },
@@ -1569,8 +1579,7 @@ function showToast(msg,type='success'){
   async function fetchLive(showLoading){
     try{
       const r=await fetch(API+'/mandi?limit=250');
-      if(!r.ok)throw new Error('Feed unavailable');
-      const data=await r.json();
+      const data=await readApiJson(r,'Mandi feed');
       // price change detection (flash ke liye)
       const newMap={};
       data.prices.forEach(p=>{newMap[p._id]=p.priceAvg});
@@ -1661,8 +1670,7 @@ function showToast(msg,type='success'){
   async function loadSchemes(){
     try{
       var r=await fetch(window.location.origin+'/api/schemes');
-      if(!r.ok)throw new Error('Schemes feed unavailable');
-      var data=await r.json();
+      var data=await readApiJson(r,'Schemes feed');
       sc=data.schemes.map(function(s){
         return {cat:s.category,tag:s.tag,title:s.title,desc:s.desc,badge:s.badge||'Government of Pakistan',icon:s.icon||'farm',img:s.image||'government.png',status:s.status||'active',eligible:s.eligible||'All farmers',benefit:s.benefit||'—',features:s.features||[],link:s.link||'#',views:s.viewCount||0};
       });
@@ -1898,7 +1906,7 @@ function showToast(msg,type='success'){
         signal:ctrl.signal
       });
       clearTimeout(timeout);
-      const data=await r.json();
+      const data=await readApiJson(r,'AI chat');
       if(r.ok&&data.reply&&!data.offline){
         $('tind')?.remove();
         appendMsg(esc(data.reply));
@@ -1946,8 +1954,7 @@ function showToast(msg,type='success'){
   async function loadReviews(){
     try{
       const r=await fetch(API+'/reviews');
-      if(!r.ok)throw new Error('feed unavailable');
-      const data=await r.json();
+      const data=await readApiJson(r,'Reviews feed');
       reviews=data.reviews.map(rv=>({id:rv._id,name:rv.userName,rating:rv.rating,text:rv.comment,date:new Date(rv.createdAt).toLocaleDateString('en-PK'),ago:timeAgo(rv.createdAt),verified:rv.verified}));
       renderReviews();
     }catch(e){
@@ -2259,8 +2266,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
   async function loadNews(){
     try{
       const r=await fetch(API+'/news');
-      if(!r.ok)throw new Error('News feed unavailable');
-      const data=await r.json();
+      const data=await readApiJson(r,'News feed');
       grid.innerHTML=data.news.map((n,i)=>{
         const tag=n.source||'News';
         return `<a href="${n.url}" target="_blank" rel="noopener" class="news-card-d"><div style="height:140px;background:url(${newsImgs[i%newsImgs.length]}) center/cover no-repeat #1a6b2a;border-radius:14px 14px 0 0;position:relative"><span class="news-tag" style="position:absolute;top:10px;left:10px;background:#1b5e2015;color:#1b5e20;border:1px solid #1b5e2030">${esc(String(tag).substring(0,28))}</span>${data.live?'<span style="position:absolute;top:10px;right:10px;background:rgba(198,40,40,0.9);color:#fff;font-size:0.62rem;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.06em">LIVE</span>':''}</div><div style="padding:16px"><h3 class="news-title-d">${esc(n.title)}</h3><div class="news-date"><span style="display:inline-flex;align-items:center;gap:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${timeAgo(n.publishedAt)}</span></div></div></a>`;
@@ -2305,8 +2311,7 @@ $('btt')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({name,email,subject,message:msg,category:subject})
       });
-      const data=await r.json();
-      if(!r.ok)throw new Error(data.error||'Server error');
+      const data=await readApiJson(r,'Contact service');
       resultEl.style.display='block';resultEl.style.background='#e8f5e9';resultEl.style.color='#1b5e20';resultEl.style.borderLeft='3px solid #2e7d32';
       resultEl.innerHTML='✅ Message server ko mil gaya! We will get back to you within 24 hours.';
       $('contactName').value='';$('contactEmail').value='';$('contactMsg').value='';
@@ -3071,8 +3076,7 @@ body.dark-mode #profileModal label{color:#a5d6a7}
     const city = profileCity() || 'Rawalpindi';
     try {
     const res = await fetch(API + '/weather/' + encodeURIComponent(city));
-    if (!res.ok) throw new Error('Weather API failed');
-    const data = await res.json();
+    const data = await window.readApiJson(res,'Weather service');
     const w = data.weather;
     document.getElementById('hwCity').textContent = w.city + ', ' + w.country;
     document.getElementById('hwCondition').textContent = w.description.charAt(0).toUpperCase() + w.description.slice(1) + ' \u2014 ' + w.temp + '\u00B0C';
@@ -3093,8 +3097,7 @@ body.dark-mode #profileModal label{color:#a5d6a7}
   async function loadStatsBar(){
     try {
       const r = await fetch(API + '/mandi/summary');
-      if (!r.ok) throw new Error('summary failed');
-      const data = await r.json();
+      const data = await window.readApiJson(r,'Mandi summary');
       const find = n => data.summary.find(c => c.crop === n);
       const set = (id, c) => {
         const el = document.getElementById(id);

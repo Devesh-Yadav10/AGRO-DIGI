@@ -18,18 +18,26 @@ function normalizeRows(payload) {
   const raw = Array.isArray(payload) ? payload : payload.data || payload.prices || payload.results || [];
   return raw.filter(row => row && (row.fqp != null || row.fqp_per_kg != null)).map((row, index) => {
     const fqp = Number(row.fqp_per_kg ?? row.fqp);
-    const min = row.min_per_kg ?? row.min;
-    const max = row.max_per_kg ?? row.max;
+    const normalizeBound = value => {
+      if (value == null) return null;
+      const number = Number(value);
+      if (!Number.isFinite(number)) return null;
+      return number > fqp * 10 ? number / 100 : number;
+    };
+    const min = normalizeBound(row.min_per_kg ?? row.min);
+    const max = normalizeBound(row.max_per_kg ?? row.max);
+    const commodity = row.commodity_name || row.commodity || row.crop_name || row.crop;
+    const isDozen = row.unit === 'dozen' || /dozen/i.test(commodity || '');
     return {
       _id: String(row.id || `${row.market_slug || row.market}-${row.commodity_slug || row.commodity}-${row.date || index}`),
-      crop: row.commodity_name || row.commodity || row.crop_name || row.crop,
+      crop: commodity,
       cropUrdu: row.commodity_urdu || '',
       market: row.market_name || row.market,
       province: row.province || '',
       priceAvg: fqp,
-      priceMin: min == null ? null : Number(min),
-      priceMax: max == null ? null : Number(max),
-      unit: row.unit === 'dozen' ? 'PKR/dozen' : 'PKR/kg',
+      priceMin: min,
+      priceMax: max,
+      unit: isDozen ? 'PKR/dozen' : 'PKR/kg',
       date: row.date || row.price_date || row.updated_at,
       updatedAt: row.updated_at || row.date || row.price_date,
       source: row.source || 'AMIS Punjab / Sindh Agriculture Department via PakDataHub',
@@ -42,9 +50,13 @@ function normalizeRows(payload) {
 async function getLiveMandiPrices(query = {}) {
   const key = requireKey();
   const params = new URLSearchParams();
+  // PakDataHub's latest endpoint requires at least one selector. Lahore is the
+  // transparent default for dashboard-wide requests; callers can select a
+  // different market explicitly.
   if (query.market) params.set('market', query.market);
   if (query.commodity || query.crop) params.set(query.crop ? 'crop' : 'commodity', query.commodity || query.crop);
   if (query.province) params.set('province', query.province);
+  if (![...params.keys()].length) params.set('market', process.env.PAKDATAHUB_DEFAULT_MARKET || 'lahore');
   const cacheKey = params.toString();
   if (cache.key === cacheKey && Date.now() - cache.fetchedAt < CACHE_MS) return cache;
 
