@@ -5,7 +5,7 @@
   "description": "Compatibility build entry for Vercel projects using the repository root; application code is in frontend/.",
   "scripts": {
     "dev": "node scripts/prepare-frontend.mjs && next dev -p 3000",
-    "build": "node scripts/prepare-frontend.mjs && next build",
+    "build": "node scripts/prepare-frontend.mjs && npm ci --prefix backend --omit=dev --no-audit --no-fund && next build",
     "vercel-build": "npm run build",
     "start": "next start",
     "test": "node --test frontend/tests/*.test.cjs"

@@ -28,7 +28,7 @@ npm run dev
 
 Open http://localhost:3000. Check http://localhost:3001/api/health directly and http://localhost:3000/api/health through the frontend.
 
-The frontend preserves the legacy dashboard markup and uses native browser execution so its inline scripts, local crop calculators, gallery and model can initialize normally. Its Next route serves the four pages at /, /login, /register and /dashboard (also supports old .html paths). Browser API requests remain same-origin under /api; Next forwards them to the dedicated Express backend using BACKEND_URL (no /api suffix). API credentials belong **only** in backend/.env. The crop-diagnosis model stays in frontend/public/models/tomato.
+The frontend preserves the legacy dashboard markup and uses native browser execution so its inline scripts, local crop calculators, gallery and model can initialize normally. Its Next route serves the four pages at /, /login, /register and /dashboard (also supports old .html paths). Browser API requests remain same-origin under /api; Next forwards them to the dedicated Express backend using BACKEND_URL (no /api suffix). API credentials belong on the API runtime (backend/.env for local development, or server-side environment variables on Render/Vercel). Never expose secrets to frontend JavaScript. The crop-diagnosis model stays in frontend/public/models/tomato.
 
 ## Frontend API and shared state
 
@@ -63,3 +63,11 @@ cd frontend && npm run build
 # separately:
 cd backend && npm run check
 ```
+
+## Vercel serverless backend when Render is unavailable
+
+The repository-root Vercel build installs the independent backend package and routes `/api/*` to the exact same Express application using a thin Node API adapter. The frontend and backend sources remain in their separate directories. No second authentication implementation is used. No browser secrets are exposed.
+
+With the repository-root Vercel project, the default production API transport is the serverless Express adapter; set server-only `MONGODB_URI` and `JWT_SECRET` in Vercel Production environment variables (preserve the original credentials and MongoDB database to retain users and valid sessions). `GET /api/health` reports database connection and whether authentication is configured. Mandi/AI also require their own backend runtime variables.
+
+For the independent Render service, set Vercel server-only `API_MODE=remote` and `BACKEND_URL=https://YOUR-HEALTHY-RENDER-SERVICE.onrender.com`, then redeploy. The frontend-only root directory requires a working remote backend. Local development uses the remote/local standalone Express service as previously documented.

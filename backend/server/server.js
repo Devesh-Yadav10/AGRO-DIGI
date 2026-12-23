@@ -15,8 +15,7 @@ const { getLiveMandiPrices } = require('./services/liveMandi');
 const app = express();
 const PORT = process.env.PORT || 3001;
 if (!process.env.JWT_SECRET) {
-  if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECRET must be set in production');
-  process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+  if (process.env.NODE_ENV !== 'production') process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 }
 const production = process.env.NODE_ENV === 'production';
 function publicUser(user) {
@@ -105,6 +104,13 @@ app.use('/api/', limiter);
 
 // API-only service; never expose backend files or environment configuration.
 app.set('trust proxy', 1);
+// In serverless deployment, public routes remain available even if a secret is
+// missing. Authentication must fail closed rather than using a default key.
+app.use(['/api/auth', '/api/profile', '/api/erp'], (req,res,next) => {
+  if (!process.env.JWT_SECRET) return res.status(503).json({error:'JWT_SECRET is missing on the API server.'});
+  if (production && !isDatabaseReady()) return res.status(503).json({error:'MongoDB is unavailable. Configure MONGODB_URI on the API server.'});
+  next();
+});
 
 /* ═══════════════════════════════════════════════
    AUTH HELPERS
@@ -150,7 +156,7 @@ async function optionalAuth(req, res, next) {
 // Health
 app.get('/api/health', (req, res) => {
   res.json({
-    status: 'ok', message: 'Kissan Smart server chal raha hai!',
+    status: 'ok', message: 'Kissan Smart server chal raha hai!', database: isDatabaseReady() ? 'connected' : 'unavailable', authReady: Boolean(process.env.JWT_SECRET && (!production || isDatabaseReady())),
     users: store.users.length, mandiPrices: store.mandiPrices.length,
     reviews: store.reviews.length, schemes: store.schemes.length,
     serverTime: new Date(), mandiUpdatedAt: store.mandiUpdatedAt,
@@ -719,7 +725,25 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server mein masla.' });
 });
 
-connectDatabase().finally(() => app.listen(PORT, () => {
+// Shared startup for the long-running Render service and Vercel API functions.
+let dbAttempt = null;
+let retryAfter = 0;
+async function ensureDatabase() {
+  if (isDatabaseReady()) return true;
+  if (!process.env.MONGODB_URI) return false;
+  if (dbAttempt) return dbAttempt;
+  if (Date.now() < retryAfter) return false;
+  dbAttempt = connectDatabase().catch(() => false).then(ready => {
+    if (!ready) retryAfter = Date.now() + 15000;
+    return ready;
+  }).finally(() => { dbAttempt = null; });
+  return dbAttempt;
+}
+
+module.exports = { app, ensureDatabase };
+
+if (require.main === module) {
+ensureDatabase().finally(() => app.listen(PORT, () => {
   console.log(`\n  KISSAN SMART SERVER CHAL RAHA HAI`);
   console.log(`  http://localhost:${PORT}`);
   console.log(`  Mandi prices: verified live provider only (simulation disabled)`);
@@ -728,3 +752,4 @@ connectDatabase().finally(() => app.listen(PORT, () => {
   console.log(`  Weather: OpenWeatherMap or Open-Meteo | News: Google News RSS`);
   console.log(`  MongoDB configured for persistence; local development permits temporary records\n`);
 }));
+}
