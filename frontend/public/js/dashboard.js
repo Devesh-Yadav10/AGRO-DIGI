@@ -209,7 +209,7 @@ runFeature("WEATHER",function(){
   refreshTimer=setInterval(()=>{if(lastCity)fw(true)},5*60*1000);
 });
 
-// ── MANDI ── (LIVE — server feed se har 30s poll, prices har minute tick)
+// ── MANDI ── (published daily quotations, shared server cache)
 runFeature("MANDI",function(){
   const CROP_CAT={
     'Wheat':'grain','Rice (Basmati)':'grain','Maize':'grain','Gram':'grain','Pea':'grain',
@@ -217,7 +217,7 @@ runFeature("MANDI",function(){
     'Mango':'fruit','Citrus':'fruit',
     'Cotton':'cash','Sugarcane':'cash','Turmeric':'cash'
   };
-  let MD=[],prevPrices={},sk=null,sa=true,mc=null,firstLoad=true;
+  let MD=[],prevPrices={},sk=null,sa=true,mc=null,firstLoad=true,fetching=false,feedError=false;
   const ms=$('mandiSearch'),mf=$('mandiFilter'),mb=$('mandiBody'),rb=$('refreshMandi');
   if(!mb)return;
 
@@ -231,7 +231,9 @@ runFeature("MANDI",function(){
     });
   });
 
-  async function fetchLive(showLoading){
+  async function fetchLive(){
+    if(fetching)return false;
+    fetching=true;rb.disabled=true;
     try{
       const r=await AgriAPI.mandi(250);
       const data=await readApiJson(r,'Mandi feed');
@@ -241,22 +243,34 @@ runFeature("MANDI",function(){
       prevPrices=window.__mandiPrev||{};
       window.__mandiPrev=newMap;
       MD=data.prices.map(p=>({
-        _id:p._id,crop:p.crop,cropUrdu:p.cropUrdu,market:p.market+' Mandi',province:p.province,
+        _id:p._id,crop:p.crop,cropUrdu:p.cropUrdu,market:/mandi/i.test(p.market)?p.market:p.market+' Mandi',province:p.province,
         min:p.priceMin,max:p.priceMax,modal:p.priceAvg,trend:p.trend,change:p.changePercent,
-        cat:CROP_CAT[p.crop]||'grain',updatedAt:p.updatedAt,unit:p.unit,source:p.source,sourceUrl:p.sourceUrl
+        cat:p.category||CROP_CAT[p.crop]||'grain',updatedAt:p.updatedAt,date:p.date,unit:p.unit,source:p.source,sourceUrl:p.sourceUrl,priceType:p.priceType
       }));
-      window.AGRI_LIVE_MANDI=MD;
-      document.dispatchEvent(new CustomEvent('mandi:update',{detail:{prices:MD,updatedAt:data.updatedAt}}));
-      if(data.updatedAt){
-        const t=new Date(data.updatedAt).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
-        const el=$('mandiUpdated');if(el)el.textContent='last update: '+t;
-      }
+      window.AGRI_LIVE_MANDI=data.live&&!data.stale&&data.priceType==='fqp'?MD.filter(p=>p.date===data.dataDate&&p.unit==='PKR/kg'&&p.modal!=null):[];
+      document.dispatchEvent(new CustomEvent('mandi:update',{detail:{prices:window.AGRI_LIVE_MANDI,updatedAt:data.updatedAt}}));
+      // Stats consume the same response, avoiding a second initial request.
+      window.AGRI_MANDI_FEED=data;
+      document.dispatchEvent(new CustomEvent('mandi:feed',{detail:data}));
+      const el=$('mandiUpdated'),badge=$('mandiLiveBadge');
+      if(el)el.textContent=(data.dataDate?'Published '+data.dataDate+' • ':'')+(data.source||'Published market reference')+(data.stale?' • Older quotation':data.priceType==='range'?' • Min/max only; FQP not published':' • Daily quotations')+(data.cached?' • Cached':'');
+      if(badge)badge.textContent=data.stale?'OLDER RATES':data.priceType==='range'?'PRICE RANGE':'DAILY RATES';
+      feedError=false;
       render(firstLoad);
       firstLoad=false;
+      return true;
     }catch(e){
       console.error('Mandi feed error:',e);
-      if(firstLoad)mb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#c62828;padding:24px">Live feed se connect nahi ho saka. Server chal raha hai? Dobara try karein.</td></tr>';
-    }
+      window.AGRI_LIVE_MANDI=[];
+      window.AGRI_MANDI_FEED=null;
+      document.dispatchEvent(new CustomEvent('mandi:feed',{detail:null}));
+      const el=$('mandiUpdated'),badge=$('mandiLiveBadge');
+      if(el)el.textContent=MD.length?'Refresh unavailable — previously displayed quotations retained':'Published feed temporarily unavailable — check the market reference below';
+      if(badge)badge.textContent=MD.length?'OLDER RATES':'UNAVAILABLE';
+      feedError=true;
+      if(!MD.length)render();
+      return false;
+    }finally{fetching=false;rb.disabled=false;}
   }
 
   function getF(){
@@ -271,31 +285,38 @@ runFeature("MANDI",function(){
     const shown=d.slice(0,MAX_ROWS);
     mb.innerHTML=shown.length?shown.map(x=>{
       const prev=prevPrices[x._id];
-      const flash=(prev!==undefined&&prev!==x.modal)?(x.modal>prev?'background:rgba(76,175,80,0.18)':'background:rgba(198,40,40,0.15)'):'';
+      const flash=(prev!=null&&x.modal!=null&&prev!==x.modal)?(x.modal>prev?'background:rgba(76,175,80,0.18)':'background:rgba(198,40,40,0.15)'):'';
       const arrow=x.trend==='up'?ICONS.chartUp:x.trend==='down'?ICONS.chartDown:ICONS.chartBar;
       const chg=x.change?` <small style="color:${x.change>0?'#2e7d32':x.change<0?'#c62828':'#888'}">(${x.change>0?'+':''}${x.change}%)</small>`:'';
       const min=x.min==null?'Not reported':'Rs '+x.min.toLocaleString('en-PK');
       const max=x.max==null?'Not reported':'Rs '+x.max.toLocaleString('en-PK');
-      return `<tr style="${flash}transition:background 1s"><td><strong>${esc(x.crop)}</strong><br><small style="color:var(--muted)">${esc(x.cropUrdu||'')}</small></td><td>${esc(x.market)}</td><td style="color:#c0392b">${min}</td><td style="color:#27ae60">${max}</td><td><strong>Rs ${x.modal.toLocaleString('en-PK')}</strong><br><small>${esc(x.unit||'')}</small>${chg}</td><td style="font-size:.72rem;color:#2e7d32">Verified</td></tr>`;
-    }).join(''):'<tr><td colspan="6" style="text-align:center;color:#999;padding:24px">No results found.</td></tr>';
+      return `<tr style="${flash}transition:background 1s"><td><strong>${esc(x.crop)}</strong><br><small style="color:var(--muted)">${esc(x.cropUrdu||'')}</small></td><td>${esc(x.market)}<br><small>${esc(x.date||'')}</small></td><td style="color:#c0392b">${min}</td><td style="color:#27ae60">${max}</td><td><strong>${x.modal==null?'Not reported':'Rs '+x.modal.toLocaleString('en-PK')}</strong><br><small>${esc(x.unit||'')}</small>${chg}</td><td style="font-size:.72rem;color:#2e7d32">${x.priceType==='range'?'Published range':'Published FQP'}</td></tr>`;
+    }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">'+(feedError?'Published mandi feed temporarily unavailable. Please check the linked Lahore market reference or retry later.':'No matching quotations found.')+'</td></tr>';
     if(d.length>MAX_ROWS){
-      mb.innerHTML+=`<tr><td colspan="6" style="text-align:center;color:#1b5e20;padding:12px;font-size:0.82rem;background:#f0f7ee">Showing ${MAX_ROWS} of ${d.length} live rates — search ya filter se apni crop/mandi dekhein</td></tr>`;
+      mb.innerHTML+=`<tr><td colspan="6" style="text-align:center;color:#1b5e20;padding:12px;font-size:0.82rem;background:#f0f7ee">Showing ${MAX_ROWS} of ${d.length} published rates — search ya filter se apni crop/mandi dekhein</td></tr>`;
     }
     renderChart(d.slice(0,7));
   }
   function renderChart(d){
-    const cv=$('mandiChart');if(!cv)return;
+    const cv=$('mandiChart');if(!cv||typeof Chart==='undefined')return;
     const ctx=cv.getContext('2d');
-    if(mc)mc.destroy();
+    if(mc){mc.destroy();mc=null;}
+    // Compare one unit only; chart published ranges rather than invented FQP.
+    d=d.filter(x=>x.unit==='PKR/kg');
     if(!d.length)return;
-    mc=new Chart(ctx,{type:'bar',data:{labels:d.map(x=>x.crop.split('(')[0].trim()+' — '+x.market.split(' ')[0]),datasets:[{label:'Verified FQP',data:d.map(x=>x.modal),backgroundColor:'rgba(30,136,229,0.6)',borderColor:'#1e88e5',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,plugins:{legend:{position:'top'},title:{display:true,text:'Official wholesale fair-quality price (see row unit)',font:{size:12}}},scales:{y:{ticks:{callback:v=>'Rs '+v.toLocaleString('en-PK')}}}}});
+    const range=d.some(x=>x.modal==null);
+    const dataset=(label,data,color)=>({label,data,backgroundColor:color,borderRadius:4});
+    const datasets=range?[dataset('Published minimum',d.map(x=>x.min),'#81c784'),dataset('Published maximum',d.map(x=>x.max),'#388e3c')]:[dataset('Published FQP',d.map(x=>x.modal),'#1e88e5')];
+    mc=new Chart(ctx,{type:'bar',data:{labels:d.map(x=>x.crop),datasets},options:{responsive:true,plugins:{legend:{position:'top'},title:{display:true,text:'Daily wholesale quotations (Rs/kg)',font:{size:12}}},scales:{y:{ticks:{callback:v=>'Rs '+v.toLocaleString('en-PK')}}}}});
   }
+
   ms.addEventListener('input',debounce(render,250));
   mf.addEventListener('change',()=>render());
-  rb.addEventListener('click',()=>{fetchLive();showToast('Live mandi feed refresh ho gayi! <span style="display:inline-flex;align-items:center;vertical-align:middle">' + ICONS.check + '</span>','success')});
+  rb.addEventListener('click',async()=>{const ok=await fetchLive();showToast(ok?'Latest available mandi quotations loaded.':'Mandi feed unavailable. Try later.',''+(ok?'success':'error'))});
 
   fetchLive();
-  setInterval(fetchLive,30*1000); // har 30s live poll
+  setInterval(fetchLive,5*60*1000);
+
 });
 
 // ── SCHEMES ──
@@ -482,7 +503,7 @@ runFeature("CHAT",function(){
     
     mandi:'<span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">' + ICONS.chartBar + '</span> Mandi Rates:\n• Check Mandi section above\n• Search by crop or market\n• Sort by price columns\n• Chart comparison available\n• Updated daily with PKR prices',
     
-    price:'<span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">' + ICONS.moneyBag + '</span> Price Information:\n• Check Mandi Rates section\n• Prices in PKR per maund (40kg)\n• Compare min/max/modal prices\n• See trend indicators\n• Make informed selling decisions',
+    price:'<span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">' + ICONS.moneyBag + '</span> Price Information:\n• Check Mandi Rates section\n• Prices use the unit shown in the table\n• Compare min/max/modal prices\n• See trend indicators\n• Make informed selling decisions',
     
     sell:'<span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">' + ICONS.moneyBag + '</span> Selling Tips:\n• Check mandi rates before selling\n• Sell when prices are highest\n• Store properly if possible\n• Avoid middlemen when possible\n• Use AgriPortal for price alerts',
     
@@ -993,7 +1014,7 @@ runFeature("MANDI ALERTS",function(){
 
   function currentAvgFor(cropName){
     // Live mandi data se is crop ka best (max) current average
-    const prices=(window.AGRI_LIVE_MANDI||[]).filter(function(p){return p.crop.toLowerCase().indexOf(cropName.toLowerCase())===0||p.crop.toLowerCase().indexOf(cropName.toLowerCase())!==-1});
+    const prices=(window.AGRI_LIVE_MANDI||[]).filter(function(p){return p.modal!=null&&p.unit==='PKR/kg'&&(p.crop.toLowerCase().indexOf(cropName.toLowerCase())===0||p.crop.toLowerCase().indexOf(cropName.toLowerCase())!==-1)});
     if(!prices.length)return null;
     const avg=Math.round(prices.reduce(function(s,p){return s+p.modal},0)/prices.length);
     return avg;
@@ -1024,13 +1045,13 @@ runFeature("MANDI ALERTS",function(){
   document.addEventListener('mandi:update',function(e){evaluateAlerts(e.detail&&e.detail.prices)});
 
   function render(){
-    if(!alerts.length){body.innerHTML='<tr><td colspan="5" style="text-align:center;color:#999;padding:24px">No alerts set. Create one above — live feed monitor hogi!</td></tr>';return}
+    if(!alerts.length){body.innerHTML='<tr><td colspan="5" style="text-align:center;color:#999;padding:24px">No alerts set. Create one above to monitor daily FQP.</td></tr>';return}
     body.innerHTML=alerts.map(function(a,i){
       var arrow=a.type==='above'?upArrow:downArrow;
       var label=a.type==='above'?'Goes Above':'Goes Below';
       var status=a.triggered
         ?'<span style="color:#2e7d32;font-weight:700"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+bellSvg+'</span> TRIGGERED</span><br><small style="color:#999">'+esc(a.triggeredAt||'')+'</small>'
-        :'<span style="color:#f57f17;font-weight:600"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+hourglassSvg+'</span> Monitoring live</span><br><small style="color:#999">'+(a.lastPrice?('Abhi: Rs '+a.lastPrice.toLocaleString('en-PK')):'Feed ka intezaar…')+'</small>';
+        :'<span style="color:#f57f17;font-weight:600"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+hourglassSvg+'</span> Waiting for daily FQP</span><br><small style="color:#999">'+(a.lastPrice?('Abhi: Rs '+a.lastPrice.toLocaleString('en-PK')):'Feed ka intezaar…')+'</small>';
       return '<tr><td><strong>'+esc(a.crop)+'</strong></td><td><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px">'+arrow+' '+label+'</span></td><td><strong>Rs '+a.target.toLocaleString('en-PK')+'</strong></td><td>'+status+'</td><td><button class="exp-delete" data-i="'+i+'"><span style="display:inline-flex;align-items:center;vertical-align:middle">'+trashSvg+'</span></button></td></tr>';
     }).join('');
     body.querySelectorAll('.exp-delete').forEach(function(btn){
@@ -1043,7 +1064,7 @@ runFeature("MANDI ALERTS",function(){
     if(!price||price<=0){showToast('Enter valid price.','error');return}
     alerts.push({id:Date.now(),crop:crop,type:type,target:price,created:new Date().toLocaleDateString('en-PK'),triggered:false,lastPrice:null});
     lsSet('agri_price_alerts',alerts);priceIn.value='';
-    render();showToast('Price alert set! Live feed monitor ho rahi hai.','success');
+    render();showToast('Price alert saved. It will check available daily FQP while this page is open.','success');
     // Foran ek baar check karein agar feed pehle se loaded hai
     if(window.AGRI_LIVE_MANDI)evaluateAlerts(window.AGRI_LIVE_MANDI);
   });

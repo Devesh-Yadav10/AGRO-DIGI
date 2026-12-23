@@ -71,3 +71,9 @@ The repository-root Vercel build installs the independent backend package and ro
 With the repository-root Vercel project, the default production API transport is the serverless Express adapter; set server-only `MONGODB_URI` and `JWT_SECRET` in Vercel Production environment variables (preserve the original credentials and MongoDB database to retain users and valid sessions). `GET /api/health` reports database connection and whether authentication is configured. Mandi/AI also require their own backend runtime variables.
 
 For the independent Render service, set Vercel server-only `API_MODE=remote` and `BACKEND_URL=https://YOUR-HEALTHY-RENDER-SERVICE.onrender.com`, then redeploy. The frontend-only root directory requires a working remote backend. Local development uses the remote/local standalone Express service as previously documented.
+
+### Mandi quotations and quota protection
+
+Mandi data is published daily, not minute-by-minute. The backend uses MongoDB collection `mandi_feed_cache` to share the last successful provider response and an atomic provider-wide reservation across serverless instances. The provider is checked at most once per two hours, and HTTP 429 defers further requests until at least the next UTC reset (or a later Retry-After). Development without MongoDB uses temporary process memory; production requires the database to protect shared quota.
+
+Default market: Lahore. If current PakDataHub FQP is unavailable, a separate public [ARM Lahore market reference](https://armpk.pk/mandi-rates/lahore/) (attributed to AMIS Punjab) may provide dated minimum/maximum quotations only. FQP is null for range-only data; the UI explicitly labels the source, unit and date. Older quotations are retained up to seven days and labeled accordingly, never simulated. Price alerts only evaluate current FQP in PKR/kg while the page is open.

@@ -488,41 +488,52 @@ IMPORTANT RULES:
   }
 });
 
-// Mandi (live — prices har minute tick hoti hain)
+// Published quotations, with a durable shared provider cache.
+function mandiMetadata(feed) {
+  const { rows, fetchedAt, ...meta } = feed;
+  return { ...meta, updatedAt: new Date(fetchedAt), simulated: false };
+}
+function mandiError(res, error, field) {
+  const retry = error.nextRetryAt || null;
+  if (retry) res.set('Retry-After', String(Math.max(1, Math.ceil((+new Date(retry) - Date.now()) / 1000))));
+  res.status(error.status || 503).json({
+    error: error.status ? error.message : 'Published mandi rates temporarily unavailable.',
+    [field]: [], live: false, simulated: false, nextRetryAt: retry,
+  });
+}
 app.get('/api/mandi', async (req, res) => {
   try {
-    const live = await getLiveMandiPrices(req.query);
-    const prices = live.rows.slice(0, Math.min(Number(req.query.limit) || 250, 500));
-    res.json({ count: prices.length, prices, updatedAt: new Date(live.fetchedAt), live: true, simulated: false, source: 'AMIS Punjab / Sindh Agriculture Department via PakDataHub' });
-  } catch (error) { res.status(error.status || 502).json({ error: error.message, prices: [], live: false, simulated: false }); }
+    const feed = await getLiveMandiPrices(req.query);
+    const prices = feed.rows.slice(0, Math.max(1, Math.min(Number(req.query.limit) || 250, 500)));
+    res.json({ count: prices.length, prices, ...mandiMetadata(feed) });
+  } catch (error) { mandiError(res, error, 'prices'); }
 });
 
-// Mandi summary — quick stats bar ke liye (har crop ka cross-market average)
 app.get('/api/mandi/summary', async (req, res) => {
   try {
-  const live = await getLiveMandiPrices(req.query);
-  const byCrop = {};
-  for (const p of live.rows) {
-    if (!byCrop[p.crop]) byCrop[p.crop] = { crop: p.crop, cropUrdu: p.cropUrdu, total: 0, n: 0, up: 0, down: 0 };
-    byCrop[p.crop].total += p.priceAvg;
-    byCrop[p.crop].n += 1;
-  }
-  const summary = Object.values(byCrop).map(c => ({
-    crop: c.crop,
-    cropUrdu: c.cropUrdu,
-    avgPrice: Math.round(c.total / c.n),
-    markets: c.n,
-    trend: 'unavailable',
-  })).sort((a, b) => a.crop.localeCompare(b.crop));
-
-  res.json({
-    summary,
-    totalPrices: live.rows.length,
-    totalMarkets: new Set(live.rows.map(p => p.market)).size,
-    totalCrops: Object.keys(byCrop).length,
-    updatedAt: new Date(live.fetchedAt), live: true, simulated: false,
-  });
-  } catch (error) { res.status(error.status || 502).json({ error: error.message, summary: [], live: false, simulated: false }); }
+    const feed = await getLiveMandiPrices(req.query);
+    const groups = new Map();
+    for (const row of feed.rows.filter(p => p.date === feed.dataDate)) {
+      const key = JSON.stringify([row.crop, row.unit]);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
+    const summary = [...groups.values()].map(rows => {
+      const fqp = rows.filter(p => p.priceAvg != null).map(p => p.priceAvg);
+      const mins = rows.filter(p => p.priceMin != null).map(p => p.priceMin);
+      const maxes = rows.filter(p => p.priceMax != null).map(p => p.priceMax);
+      return {
+        crop: rows[0].crop, cropUrdu: rows[0].cropUrdu, unit: rows[0].unit,
+        avgPrice: fqp.length ? Math.round(fqp.reduce((a, b) => a + b, 0) / fqp.length * 100) / 100 : null,
+        minPrice: mins.length ? Math.min(...mins) : null,
+        maxPrice: maxes.length ? Math.max(...maxes) : null,
+        markets: new Set(rows.map(p => p.market)).size, trend: 'unavailable',
+      };
+    }).sort((a, b) => a.crop.localeCompare(b.crop));
+    res.json({ summary, totalPrices: feed.rows.length,
+      totalMarkets: new Set(feed.rows.map(p => p.market)).size,
+      totalCrops: new Set(feed.rows.map(p => p.crop)).size, ...mandiMetadata(feed) });
+  } catch (error) { mandiError(res, error, 'summary'); }
 });
 
 app.get('/api/mandi/trending', (req, res) => {

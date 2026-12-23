@@ -30,41 +30,39 @@
     }
   }
 
-  // ── Quick stats bar (live mandi averages, har 45s) ──
-  async function loadStatsBar(){
-    try {
-      const r = await AgriAPI.mandiSummary();
-      const data = await window.readApiJson(r,'Mandi summary');
-      const find = n => data.summary.find(c => c.crop === n);
-      const set = (id, c) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (!c) {el.textContent='—';return;}
-        const arrow = c.trend === 'up' ? ' \u25B2' : c.trend === 'down' ? ' \u25BC' : '';
-        el.textContent = 'Rs ' + c.avgPrice.toLocaleString('en-PK') + arrow;
-      };
-      set('qsWheat', find('Wheat'));
-      set('qsRice', find('Rice (Basmati)'));
-      set('qsCotton', find('Cotton'));
-      set('qsTomato', find('Tomato'));
-      set('qsMango', find('Mango'));
-      const hsC = document.getElementById('hsCrops');
-      const hsM = document.getElementById('hsMandis');
-      if (hsC) hsC.textContent = data.totalCrops;
-      if (hsM) hsM.textContent = data.totalPrices;
-      const upd = document.getElementById('statsUpdated');
-      if (upd && data.updatedAt) upd.textContent = '(updated ' + new Date(data.updatedAt).toLocaleTimeString('en-PK', {hour:'2-digit',minute:'2-digit'}) + ')';
-    } catch(e) {
-      console.warn('Stats bar:', e.message);
-      ['qsWheat','qsRice','qsCotton','qsTomato','qsMango','hsCrops','hsMandis'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
-      const upd=document.getElementById('statsUpdated');if(upd)upd.textContent='(Live feed unavailable)';
-    }
+  // Quick stats share the mandi table response instead of polling separately.
+  function loadStatsBar(data) {
+    const rows=data&&Array.isArray(data.prices)?data.prices.filter(p=>p.date===data.dataDate&&p.unit==='PKR/kg'):[];
+    const format=n=>Number(n).toLocaleString('en-PK',{maximumFractionDigits:2});
+    const set=(id,pattern)=>{
+      const el=document.getElementById(id);
+      if(!el)return;
+      const matching=rows.filter(p=>pattern.test(p.crop));
+      if(!matching.length){el.textContent=data?'Not reported':'Unavailable';return;}
+      const fqp=matching.filter(p=>p.priceAvg!=null).map(p=>p.priceAvg);
+      const low=matching.filter(p=>p.priceMin!=null).map(p=>p.priceMin);
+      const high=matching.filter(p=>p.priceMax!=null).map(p=>p.priceMax);
+      // A range across matched varieties is not an official modal average.
+      if(fqp.length===1)el.textContent='Rs '+format(fqp[0])+'/kg';
+      else if(fqp.length>1)el.textContent='Rs '+format(Math.min(...fqp))+'–'+format(Math.max(...fqp))+'/kg';
+      else if(low.length&&high.length)el.textContent='Rs '+format(Math.min(...low))+'–'+format(Math.max(...high))+'/kg';
+      else el.textContent='Not reported';
+    };
+    set('qsWheat',/^wheat\b/i);
+    set('qsRice',/basmati/i);
+    set('qsCotton',/^cotton\b/i);
+    set('qsTomato',/^tomat/i);
+    set('qsMango',/^mango\b/i);
+    const hsC=document.getElementById('hsCrops'),hsM=document.getElementById('hsMandis');
+    if(hsC)hsC.textContent=data?new Set(data.prices.map(p=>p.crop)).size:'—';
+    if(hsM)hsM.textContent=data?new Set(data.prices.map(p=>p.market)).size:'—';
+    const upd=document.getElementById('statsUpdated');
+    if(upd)upd.textContent=data?'('+data.dataDate+' • '+(data.priceType==='range'?'published range':'FQP quotations')+(data.stale?' • older rates':'')+')':'(Published feed unavailable)';
   }
-
+  document.addEventListener('mandi:feed',e=>loadStatsBar(e.detail));
+  if(window.AGRI_MANDI_FEED!==undefined)loadStatsBar(window.AGRI_MANDI_FEED);
   loadHeroWeather();
-  loadStatsBar();
   setInterval(loadHeroWeather, 60 * 1000);
-  setInterval(loadStatsBar, 45 * 1000);
 
   // Footer year dynamic
   const yr = document.getElementById('dashYear');

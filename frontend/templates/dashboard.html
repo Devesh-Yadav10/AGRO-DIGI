@@ -824,7 +824,7 @@ div[id^='google_translate']{display:none !important}
         <div class="hstat">
           <div class="hstat-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span></div>
           <div class="hstat-num" id="hsMandis">…</div>
-          <div class="hstat-label">Live Mandi Feeds</div>
+          <div class="hstat-label">Reporting Markets</div>
         </div>
         <div class="hstat">
           <div class="hstat-icon"><span style="display:inline-flex;align-items:center;vertical-align:middle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 12.5-6.3 6.3a4.95 4.95 0 0 0 7 7l6.3-6.3a4.95 4.95 0 0 0-7-7z"/><path d="m8.5 8.5 7-7"/><line x1="2" y1="22" x2="6" y2="18"/></svg></span></div>
@@ -860,14 +860,14 @@ div[id^='google_translate']{display:none !important}
 <!-- QUICK STATS BAR (LIVE) -->
 <div class="stats-bar">
   <div style="text-align:center;padding:6px 5%;background:rgba(26,107,42,0.25);border-bottom:1px solid rgba(76,175,80,0.3)">
-    <span style="color:#a5d6a7;font-size:0.75rem;font-weight:600"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><span class="tb-dot"></span> LIVE FEED — Mandi prices har minute update hoti hain. <span id="statsUpdated" style="opacity:0.7"></span> Bechne se pehle local mandi se verify karein.</span></span>
+    <span style="color:#a5d6a7;font-size:0.75rem;font-weight:600"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><span class="tb-dot"></span> DAILY QUOTATIONS — Rates as published by market sources. <span id="statsUpdated" style="opacity:0.7"></span> Bechne se pehle local mandi se verify karein.</span></span>
   </div>
   <div class="stats-bar-inner" id="statsBarInner">
-    <div class="qstat"><div class="qstat-num" id="qsWheat">…</div><div class="qstat-label">Wheat (Live Avg)</div></div>
-    <div class="qstat"><div class="qstat-num" id="qsRice">…</div><div class="qstat-label">Basmati (Live Avg)</div></div>
-    <div class="qstat"><div class="qstat-num" id="qsCotton">…</div><div class="qstat-label">Cotton (Live Avg)</div></div>
-    <div class="qstat"><div class="qstat-num" id="qsTomato">…</div><div class="qstat-label">Tomato (Live Avg)</div></div>
-    <div class="qstat"><div class="qstat-num" id="qsMango">…</div><div class="qstat-label">Mango (Live Avg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsWheat">…</div><div class="qstat-label">Wheat (Rs/kg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsRice">…</div><div class="qstat-label">Basmati (Rs/kg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsCotton">…</div><div class="qstat-label">Cotton (Rs/kg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsTomato">…</div><div class="qstat-label">Tomato (Rs/kg)</div></div>
+    <div class="qstat"><div class="qstat-num" id="qsMango">…</div><div class="qstat-label">Mango (Rs/kg)</div></div>
     <div class="qstat"><div class="qstat-num" id="qsWeather">…</div><div class="qstat-label" id="qsWeatherCity">Weather (Live)</div></div>
   </div>
 </div>
@@ -898,9 +898,9 @@ div[id^='google_translate']{display:none !important}
 <section class="dsection" id="mandi-sec" style="background:#f0f5ee">
   <div class="container-d">
     <div class="sec-head reveal-d">
-      <span class="sec-eyebrow green">Live Feed</span>
-      <h2 class="sec-title-d"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span> Live Mandi Prices <span id="mandiLiveBadge" style="display:inline-flex;align-items:center;gap:6px;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:20px;padding:4px 14px;font-size:0.72rem;font-family:'DM Sans',sans-serif;font-weight:700;vertical-align:middle"><span class="tb-dot"></span>LIVE</span></h2>
-      <p style="color:#856404;font-size:0.85rem;margin-top:8px;padding:10px 14px;background:#fff3cd;border-radius:8px;border-left:4px solid #ff9800"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> Prices live feed se har minute update hoti hain — <span id="mandiUpdated" style="font-weight:700"></span>. Bechne se pehle apni local mandi se confirm karein. Official rates: <a href="https://kissancares.com/mandi-rates" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">kissancares.com</a> or <a href="https://par.com.pk" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">par.com.pk</a></p>
+      <span class="sec-eyebrow green">Daily market reports</span>
+      <h2 class="sec-title-d"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></span> Mandi Prices <span id="mandiLiveBadge" style="display:inline-flex;align-items:center;gap:6px;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;border-radius:20px;padding:4px 14px;font-size:0.72rem;font-family:'DM Sans',sans-serif;font-weight:700;vertical-align:middle"><span class="tb-dot"></span>LOADING</span></h2>
+      <p style="color:#856404;font-size:0.85rem;margin-top:8px;padding:10px 14px;background:#fff3cd;border-radius:8px;border-left:4px solid #ff9800"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> <span id="mandiUpdated" style="font-weight:700">Loading published rates…</span>. Bechne se pehle local mandi se verify karein. Published reference: <a href="https://armpk.pk/mandi-rates/lahore/" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">ARM Lahore mandi (AMIS Punjab data)</a>.</p>
     </div>
     <div class="mandi-card reveal-d">
       <div class="mandi-controls">
@@ -921,10 +921,10 @@ div[id^='google_translate']{display:none !important}
               <tr>
                 <th data-sort="crop">Crop</th><th data-sort="market">Market</th>
                 <th data-sort="min">Min Rs</th><th data-sort="max">Max Rs</th>
-                <th data-sort="modal">Modal Rs</th><th>Trend</th>
+                <th data-sort="modal">FQP Rs &amp; unit</th><th>Source type</th>
               </tr>
             </thead>
-            <tbody id="mandiBody"><tr><td class="section-state" colspan="6">Loading live mandi prices…</td></tr></tbody>
+            <tbody id="mandiBody"><tr><td class="section-state" colspan="6">Loading published mandi prices…</td></tr></tbody>
           </table>
         </div>
         <div class="chart-box"><canvas id="mandiChart"></canvas></div>
@@ -1241,10 +1241,10 @@ div[id^='google_translate']{display:none !important}
     <div class="sec-head reveal-d">
       <span class="sec-eyebrow gold">Price Notifications</span>
       <h2 class="sec-title-d"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span> Mandi Price Alerts</h2>
-      <p style="color:#1b5e20;font-size:0.85rem;margin-top:8px;padding:10px 14px;background:#e8f5e9;border-radius:8px;border-left:4px solid #2e7d32"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span> <strong>Live:</strong> Alerts is page ki live mandi feed ko har 30 seconds monitor karti hain. Price target par pahunchte hi notification milegi. Official rates ke liye: <a href="https://zaraimandi.com" target="_blank" rel="noopener" style="color:#1565c0;text-decoration:underline">Zarai Mandi</a></p>
+      <p style="color:#1b5e20;font-size:0.85rem;margin-top:8px;padding:10px 14px;background:#e8f5e9;border-radius:8px;border-left:4px solid #2e7d32"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span> <strong>Daily quotations:</strong> Alerts check current published fair-quality prices (Rs/kg) while this page is open. Alerts pause when only price ranges or older rates are available.</p>
     </div>
     <div class="weather-card reveal-d" style="max-width:700px;margin:0 auto">
-      <p style="color:var(--muted);margin-bottom:16px">Set a target price — live mandi feed usay real-time monitor karegi aur threshold par notification degi.</p>
+      <p style="color:var(--muted);margin-bottom:16px">Set your target in rupees per kg. Notifications require a current published FQP and an open dashboard.</p>
       <div class="weather-controls">
         <select id="alertCrop" style="flex:1;min-width:160px;padding:10px;border-radius:10px;border:1.5px solid #e0e0e0;font-family:'DM Sans';background:#fff">
           <option value="Wheat"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><path d="M8 5.2C9 4.4 10.4 4 12 4c1.6 0 3 .4 4 1.2"/><path d="M7 8.8C8.2 7.7 10 7 12 7s3.8.7 5 1.8"/></svg></span> Wheat</option>
@@ -1259,12 +1259,12 @@ div[id^='google_translate']{display:none !important}
           <option value="above"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span> Price Goes Above</option>
           <option value="below"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></span> Price Goes Below</option>
         </select>
-        <input type="number" id="alertPrice" placeholder="Target Rs" min="1" style="flex:1;min-width:120px"/>
+        <input type="number" id="alertPrice" placeholder="Target Rs/kg" min="1" style="flex:1;min-width:120px"/>
         <button id="addAlertBtn" style="padding:11px 24px;background:var(--g);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer"><span style="display:inline-flex;align-items:center;vertical-align:middle;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span> Set Alert</button>
       </div>
       <div class="table-wrap" style="margin-top:16px">
         <table class="mandi-table">
-          <thead><tr><th>Crop</th><th>Condition</th><th>Target Price</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Crop</th><th>Condition</th><th>Target Rs/kg</th><th>Status</th><th>Action</th></tr></thead>
           <tbody id="alertBody"></tbody>
         </table>
       </div>
