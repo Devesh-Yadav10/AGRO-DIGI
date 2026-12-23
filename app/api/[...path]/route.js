@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import * as cheerio from 'cheerio';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,6 +24,34 @@ const seedReviews = [
 ];
 
 const json = (body, status = 200) => NextResponse.json(body, { status });
+
+function safeUser(user) {
+  return {
+    _id:String(user._id),name:user.name,email:user.email,phone:user.phone || '',city:user.city || '',
+    province:user.province || '',farmSize:user.farmSize || '',farmUnit:user.farmUnit || 'acres',
+    crops:user.crops || [],language:user.language || 'ur',role:user.role || 'farmer',createdAt:user.createdAt,
+  };
+}
+
+function authToken(userId) {
+  const secret=process.env.JWT_SECRET;
+  if (!secret) throw Object.assign(new Error('JWT_SECRET Vercel par configure nahi hai.'),{status:503});
+  return jwt.sign({userId:String(userId)},secret,{expiresIn:'30d'});
+}
+
+async function authenticatedUser(request,db) {
+  const header=request.headers.get('authorization') || '';
+  const token=header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) throw Object.assign(new Error('Login zaroori hai.'),{status:401});
+  try {
+    const payload=jwt.verify(token,process.env.JWT_SECRET);
+    const user=await db.collection('users').findOne({_id:new mongoose.Types.ObjectId(payload.userId)});
+    if (!user) throw new Error('User not found');
+    return user;
+  } catch (_) {
+    throw Object.assign(new Error('Session invalid ya expire ho gayi.'),{status:401});
+  }
+}
 
 async function database() {
   if (!process.env.MONGODB_URI) return null;
@@ -130,6 +160,11 @@ export async function GET(request, context) {
       const reviews = db ? await db.collection('reviews').find({}).sort({createdAt:-1}).limit(100).toArray() : seedReviews.slice().reverse();
       return json({ count:reviews.length,reviews,updatedAt:new Date(),persistent:Boolean(db) });
     }
+    if (route === 'auth/me') {
+      const db=await database();
+      if (!db) return json({error:'Login database configure nahi hai. Vercel par MONGODB_URI add karein.'},503);
+      return json({user:safeUser(await authenticatedUser(request,db))});
+    }
     if (parts[0] === 'weather' && parts[1]) {
       const { place,data } = await weather(decodeURIComponent(parts.slice(1).join('/'))), current=data.current, info=weatherInfo(current.weather_code);
       return json({ weather:{ city:place.name,country:place.country_code || 'PK',temp:Math.round(current.temperature_2m),feelsLike:Math.round(current.apparent_temperature),humidity:current.relative_humidity_2m,windSpeed:Math.round(current.wind_speed_10m),description:info[1],main:info[0],clouds:current.cloud_cover,advice:'Mausam ko dekh kar irrigation aur spray plan karein.' },fetchedAt:new Date() });
@@ -151,6 +186,27 @@ export async function POST(request, context) {
   const route = parts.join('/');
   try {
     const body = await request.json();
+    if (route === 'auth/register') {
+      const name=String(body.name || '').trim(),email=String(body.email || '').trim().toLowerCase(),password=String(body.password || '');
+      if (name.length<2 || !/^\S+@\S+\.\S+$/.test(email) || password.length<6) return json({error:'Naam, valid email aur 6+ character password zaroori hain.'},400);
+      const db=await database();
+      if (!db) return json({error:'Registration ke liye Vercel par MONGODB_URI configure karein.'},503);
+      const users=db.collection('users');
+      if (await users.findOne({email})) return json({error:'Is email se account pehle se maujood hai.'},409);
+      const user={name,email,password:await bcrypt.hash(password,12),phone:String(body.phone || ''),city:String(body.city || ''),province:String(body.province || ''),farmSize:body.farmSize || '',farmUnit:body.farmUnit || 'acres',crops:Array.isArray(body.crops)?body.crops:[],language:body.language || 'ur',role:'farmer',loginCount:0,createdAt:new Date()};
+      const result=await users.insertOne(user);user._id=result.insertedId;
+      return json({message:'Account ban gaya!',token:authToken(user._id),user:safeUser(user)},201);
+    }
+    if (route === 'auth/login') {
+      const email=String(body.email || '').trim().toLowerCase(),password=String(body.password || '');
+      if (!email || !password) return json({error:'Email aur password zaroori hain.'},400);
+      const db=await database();
+      if (!db) return json({error:'Login ke liye Vercel par MONGODB_URI configure karein.'},503);
+      const users=db.collection('users'),user=await users.findOne({email});
+      if (!user || !await bcrypt.compare(password,user.password)) return json({error:'Email ya password galat hai.'},401);
+      await users.updateOne({_id:user._id},{$set:{lastLogin:new Date()},$inc:{loginCount:1}});
+      return json({message:'Login ho gaya!',token:authToken(user._id),user:safeUser(user)});
+    }
     if (route === 'reviews') {
       const rating = Number(body.rating), comment=String(body.comment || '').trim(), name=String(body.name || 'Kisan').trim().slice(0,60);
       if (rating < 1 || rating > 5 || comment.length < 5) return json({ error:'Valid rating aur 5+ character comment zaroori hai.' },400);
