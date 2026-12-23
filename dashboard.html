@@ -621,8 +621,8 @@ a{text-decoration:none;color:inherit}
 #btt:hover{transform:translateY(-3px)}
 
 /* ── SCROLL REVEAL ── */
-.reveal-d{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease}
-.reveal-d.vis{opacity:1;transform:translateY(0)}
+/* Content must remain visible even if legacy scripts or observers fail. */
+.reveal-d,.reveal-d.vis{opacity:1;transform:none}
 
 /* ── DARK MODE ── */
 body.dark-mode{
