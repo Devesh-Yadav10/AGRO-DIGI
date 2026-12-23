@@ -294,21 +294,20 @@ const weatherAdviceMap = {
   dust: 'Gard udd rahi hai. Fasal ko dhak dein, paani dein.',
 };
 
+async function sendOpenMeteoCurrent(city, res) {
+    const { place, data } = await openMeteoWeather(city);
+    const current = data.current, info = weatherInfo(current.weather_code);
+    return res.json({weather:{city:place.name,country:place.country_code || 'PK',temp:Math.round(current.temperature_2m),feelsLike:Math.round(current.apparent_temperature),tempMin:Math.round(data.daily.temperature_2m_min[0]),tempMax:Math.round(data.daily.temperature_2m_max[0]),humidity:current.relative_humidity_2m,windSpeed:Math.round(current.wind_speed_10m),description:info[1],main:info[0],clouds:current.cloud_cover,advice:'Mausam ko dekh kar irrigation aur spray plan karein.'},fetchedAt:new Date()});
+}
+
 app.get('/api/weather/:city', async (req, res) => {
   try {
     const { city } = req.params;
-    if (!OWM_KEY) {
-      const { place, data } = await openMeteoWeather(city);
-      const current = data.current, info = weatherInfo(current.weather_code);
-      return res.json({weather:{city:place.name,country:place.country_code || 'PK',temp:Math.round(current.temperature_2m),feelsLike:Math.round(current.apparent_temperature),tempMin:Math.round(data.daily.temperature_2m_min[0]),tempMax:Math.round(data.daily.temperature_2m_max[0]),humidity:current.relative_humidity_2m,windSpeed:Math.round(current.wind_speed_10m),description:info[1],main:info[0],clouds:current.cloud_cover,advice:'Mausam ko dekh kar irrigation aur spray plan karein.'},fetchedAt:new Date()});
-    }
+    if (!OWM_KEY) return await sendOpenMeteoCurrent(req.params.city, res);
     const response = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${OWM_KEY}&units=metric`
+      `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${OWM_KEY}&units=metric`, { timeout: 10000 }
     );
-    if (!response.ok) {
-      if (response.status === 404) return res.status(404).json({ error: 'Sheher nahi mila.' });
-      return res.status(response.status).json({ error: 'Weather API se masla hai.' });
-    }
+    if (!response.ok) return await sendOpenMeteoCurrent(req.params.city, res);
     const data = await response.json();
     const adviceKey = Object.keys(weatherAdviceMap).find(k => data.weather[0].main.toLowerCase().includes(k));
 
@@ -326,8 +325,11 @@ app.get('/api/weather/:city', async (req, res) => {
       fetchedAt: new Date(),
     });
   } catch (error) {
-    console.error('Weather error:', error);
-    res.status(error.status || 502).json({ error: error.status ? error.message : 'Weather load nahi ho paya.' });
+    if (OWM_KEY && !res.headersSent) {
+      try { return await sendOpenMeteoCurrent(req.params.city, res); } catch (fallbackError) { error = fallbackError; }
+    }
+    console.error('weather unavailable:', error.status || 'network error');
+    if (!res.headersSent) res.status(error.status || 502).json({error:error.status ? error.message : 'Weather load nahi ho paya.'});
   }
 });
 
@@ -349,21 +351,20 @@ app.get('/api/reverse-geo', async (req, res) => {
 });
 
 // 5-Day Forecast (live via OpenWeatherMap)
+async function sendOpenMeteoForecast(city, res) {
+    const { place, data } = await openMeteoWeather(city);
+    const forecast = data.daily.time.map((date,i)=>({date,tempMin:Math.round(data.daily.temperature_2m_min[i]),tempMax:Math.round(data.daily.temperature_2m_max[i]),humidity:data.current.relative_humidity_2m,main:weatherInfo(data.daily.weather_code[i])[0],rainMm:data.daily.precipitation_sum[i] || 0}));
+    return res.json({city:place.name,country:place.country_code || 'PK',forecast,fetchedAt:new Date()});
+}
+
 app.get('/api/forecast/:city', async (req, res) => {
   try {
     const { city } = req.params;
-    if (!OWM_KEY) {
-      const { place, data } = await openMeteoWeather(city);
-      const forecast = data.daily.time.map((date,i)=>({date,tempMin:Math.round(data.daily.temperature_2m_min[i]),tempMax:Math.round(data.daily.temperature_2m_max[i]),humidity:data.current.relative_humidity_2m,main:weatherInfo(data.daily.weather_code[i])[0],rainMm:data.daily.precipitation_sum[i] || 0}));
-      return res.json({city:place.name,country:place.country_code || 'PK',forecast,fetchedAt:new Date()});
-    }
+    if (!OWM_KEY) return await sendOpenMeteoForecast(req.params.city, res);
     const response = await fetch(
-      `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(city)}&appid=${OWM_KEY}&units=metric`
+      `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(city)}&appid=${OWM_KEY}&units=metric`, { timeout: 10000 }
     );
-    if (!response.ok) {
-      if (response.status === 404) return res.status(404).json({ error: 'Sheher nahi mila.' });
-      return res.status(response.status).json({ error: 'Forecast API se masla hai.' });
-    }
+    if (!response.ok) return await sendOpenMeteoForecast(req.params.city, res);
     const data = await response.json();
 
     // 3-hour readings ko din ke hisaab se group karein
@@ -391,8 +392,11 @@ app.get('/api/forecast/:city', async (req, res) => {
 
     res.json({ city: data.city.name, country: data.city.country, forecast, fetchedAt: new Date() });
   } catch (error) {
-    console.error('Forecast error:', error);
-    res.status(error.status || 502).json({ error: error.status ? error.message : 'Forecast load nahi ho paya.' });
+    if (OWM_KEY && !res.headersSent) {
+      try { return await sendOpenMeteoForecast(req.params.city, res); } catch (fallbackError) { error = fallbackError; }
+    }
+    console.error('forecast unavailable:', error.status || 'network error');
+    if (!res.headersSent) res.status(error.status || 502).json({error:error.status ? error.message : 'Forecast load nahi ho paya.'});
   }
 });
 

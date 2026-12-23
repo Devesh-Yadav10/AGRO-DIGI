@@ -131,6 +131,8 @@
     .back{position:fixed;top:18px;left:18px;z-index:50;color:rgba(255,255,255,.5);text-decoration:none;font-size:.82rem;font-weight:500;transition:color .2s;background:rgba(13,31,15,.6);padding:7px 14px;border-radius:20px;backdrop-filter:blur(8px)}
     .back:hover{color:var(--gold)}
   </style>
+<script src="/js/store.js"></script>
+<script src="/js/api.js"></script>
 </head>
 <body>
 
@@ -191,83 +193,6 @@
   </div>
 </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail }
-    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import firebaseConfig from "./firebase-config.js";
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-
-  // Pre-fill email if registered
-  const regEmail = localStorage.getItem('agri_registered_email');
-  const userName = localStorage.getItem('agri_user_name');
-  if(regEmail){
-    document.getElementById('email').value = regEmail;
-    const notice = document.getElementById('prefillNotice');
-    notice.textContent = `👋 Welcome${userName ? ', '+userName : ''}! Enter your password to continue.`;
-    notice.classList.add('show');
-  }
-
-  document.getElementById('loginBtn').addEventListener('click', async()=>{
-    const email=document.getElementById('email').value.trim();
-    const pass=document.getElementById('password').value;
-    const btn=document.getElementById('loginBtn');
-    const errEl=document.getElementById('alertErr');
-    const okEl=document.getElementById('alertOk');
-
-    errEl.classList.remove('show');
-    if(!email||!pass){
-      errEl.textContent='Please enter both email and password.';
-      errEl.classList.add('show');
-      return;
-    }
-    btn.disabled=true;
-    btn.innerHTML='<div class="spinner"></div> Logging in…';
-    try{
-      const cred = await signInWithEmailAndPassword(auth,email,pass);
-      localStorage.setItem('agri_last_login',email);
-      // Store user info for dashboard
-      if(cred.user.displayName) localStorage.setItem('agri_user_name',cred.user.displayName);
-      localStorage.setItem('agri_uid', cred.user.uid);
-      okEl.classList.add('show');
-      setTimeout(()=>window.location.href='dashboard.html',1800);
-    }catch(e){
-      btn.disabled=false;
-      btn.innerHTML='🔐 Login to Dashboard';
-      let msg='Login failed. Please check your credentials.';
-      if(e.code==='auth/user-not-found') msg='No account found with this email.';
-      if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential') msg='Incorrect password. Please try again.';
-      if(e.code==='auth/too-many-requests') msg='Too many attempts. Please wait a moment.';
-      if(e.code==='auth/invalid-email') msg='Invalid email address format.';
-      errEl.textContent=' '+msg;
-      errEl.classList.add('show');
-    }
-  });
-
-  document.getElementById('forgotLink').addEventListener('click',async e=>{
-    e.preventDefault();
-    const email=document.getElementById('email').value.trim();
-    const errEl=document.getElementById('alertErr');
-    const okEl=document.getElementById('alertOk');
-    errEl.classList.remove('show');
-    if(!email){errEl.textContent='Enter your email above first.';errEl.classList.add('show');return}
-    try{
-      await sendPasswordResetEmail(auth,email);
-      okEl.textContent='✅ Password reset email sent! Check your inbox.';
-      okEl.classList.add('show');
-    }catch{
-      errEl.textContent='Could not send reset email. Check the address.';
-      errEl.classList.add('show');
-    }
-  });
-
-  ['email','password'].forEach(id=>{
-    document.getElementById(id).addEventListener('keydown',e=>{
-      if(e.key==='Enter') document.getElementById('loginBtn').click();
-    });
-  });
-</script>
+<script src="/js/auth.js"></script>
 </body>
 </html>

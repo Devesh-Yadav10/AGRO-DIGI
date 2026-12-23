@@ -1,0 +1,63 @@
+/* Responsive refinements. The existing farm-green / gold design is preserved. */
+.mainnav{position:relative;z-index:20;gap:12px;padding:10px clamp(12px,3vw,42px);min-width:0}
+.nav-links-d{display:flex;gap:clamp(8px,1.2vw,20px);flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#456b48 transparent;align-items:center;padding:6px 0}
+.nav-links-d li{flex:0 0 auto}
+.nav-links-d a{white-space:nowrap;display:block;padding:9px 2px;font-size:.78rem;letter-spacing:.02em}
+.nav-links-d a:focus-visible,.icon-btn-d:focus-visible,.tb-btn:focus-visible{outline:2px solid #f0c040;outline-offset:3px}
+.nav-right-d{flex:0 0 auto;align-items:center}
+.mobile-menu-d{display:none}
+.section-state{grid-column:1/-1;padding:20px;text-align:center;color:var(--muted);border-radius:12px;line-height:1.6;font-weight:500}
+#schemesGrid .section-state{color:#d7e8d5}
+.hero-dash{min-height:clamp(570px,82vh,850px)}
+.hero-content-d{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:52px clamp(16px,4vw,48px) 72px;gap:clamp(24px,4vw,60px)}
+.hero-panel-d,.hero-text-d,.weather-card,.mandi-card,.chat-card,.table-wrap{min-width:0;max-width:100%}
+.schemes-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
+.weather-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.table-wrap{overflow-x:auto;overscroll-behavior-x:contain}
+.mandi-table{min-width:540px}
+#calTable{min-width:780px}
+#userNameDisplay{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sessionStatus{font-size:.72rem}
+input,select,textarea{max-width:100%;min-width:0}
+button{touch-action:manipulation}
+section[id]{scroll-margin-top:76px}
+body.dark-mode .section-state{color:#d6e5d6}
+@media(max-width:960px){
+  .mainnav{flex-wrap:wrap;justify-content:space-between}
+  .nav-right-d{order:0}
+  .mobile-menu-d{display:inline-flex;align-items:center}
+  .nav-links-d{display:flex;order:1;width:100%;flex-basis:100%;gap:14px;padding:4px 0}
+  .mainnav.menu-ready .nav-links-d{display:none}
+  .mainnav.menu-ready.menu-open .nav-links-d{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:6px}
+  .mainnav.menu-open .nav-links-d a{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:10px;white-space:normal}
+  .hero-content-d{grid-template-columns:minmax(0,1fr);gap:28px;max-width:720px;padding-top:38px;padding-bottom:60px}
+  .hero-dash{min-height:auto}
+  .topbar{padding:10px 3%;gap:10px}
+  .topbar-left{min-width:0;flex:1}
+  .hero-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .mainnav.menu-ready.menu-open .nav-links-d{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topbar-left{flex-basis:100%}
+  .topbar-right{width:100%;justify-content:flex-end;gap:8px}
+  .tb-logo{font-size:1.25rem}
+  #userNameDisplay{max-width:min(45vw,170px)}
+  .hero-title-d{font-size:clamp(2rem,10vw,3rem)}
+  .hero-quick{display:grid;grid-template-columns:1fr;width:100%}
+  .hq-btn{justify-content:center;padding:12px 16px}
+  .hero-stats-grid{gap:8px}
+  .hstat{padding:12px 9px}
+  .hstat-num{font-size:1.35rem}
+  .weather-card,.mandi-card,.chat-card{padding:18px 14px!important;border-radius:14px}
+  .sec-head{margin-bottom:24px}
+  .sec-title-d{font-size:clamp(1.5rem,7vw,2rem)}
+  .weather-controls,.mandi-controls{display:grid;grid-template-columns:1fr;gap:8px}
+  .weather-controls input,.weather-controls button,.mandi-controls input,.mandi-controls select,.mandi-controls button{width:100%;min-width:0}
+  .chat-input-row{gap:6px;padding:8px}
+  .chat-input-row input{min-width:0}
+  .chat-input-row button{padding:12px 10px}
+  .qstat-num{font-size:1.35rem}
+  .weather-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .weather-grid .wide{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -30,6 +30,24 @@ Open http://localhost:3000. Check http://localhost:3001/api/health directly and 
 
 The frontend preserves the legacy dashboard markup and uses native browser execution so its inline scripts, local crop calculators, gallery and model can initialize normally. Its Next route serves the four pages at /, /login, /register and /dashboard (also supports old .html paths). Browser API requests remain same-origin under /api; Next forwards them to the dedicated Express backend using BACKEND_URL (no /api suffix). API credentials belong **only** in backend/.env. The crop-diagnosis model stays in frontend/public/models/tomato.
 
+## Frontend API and shared state
+
+| File | Responsibility |
+| --- | --- |
+| `frontend/public/js/api.js` | Single same-origin API client, JWT header, JSON handling, timeout, endpoint definitions |
+| `frontend/public/js/store.js` | Shared browser state, session, theme and local farm-tool records |
+| `frontend/public/js/auth.js` | Login/register form behavior, dashboard session check and logout |
+| `frontend/public/js/dashboard.js` | Weather, mandi, schemes, gallery, AI chat, reviews, fertilizer, crop calendar, expenses, news, videos, alerts, contact |
+| `frontend/public/js/dashboard-summary.js` | Weather and mandi summary cards |
+| `frontend/public/js/dashboard-profile.js` | Browser-local farmer profile |
+| `frontend/public/js/dashboard-ui.css` | Responsive cards, navigation and forms |
+| `frontend/next.config.mjs` | Server-side API proxy to BACKEND_URL |
+| `backend/server/server.js` | Actual API routes and server-side integrations |
+
+Browser-facing API endpoints: /api/auth/login, /api/auth/register, /api/auth/me, /api/weather/:city, /api/forecast/:city, /api/reverse-geo, /api/mandi, /api/mandi/summary, /api/schemes, /api/chat, /api/reviews, /api/news, /api/contact. No provider credentials belong in frontend code. The tomato image model is exclusively on-device; its frontend never calls the legacy server diagnosis endpoint.
+
+The storage module uses existing browser keys for compatibility. Login accounts, shared reviews and contact submissions persist in MongoDB on the backend. Theme, profile, expense tracker and alert records remain browser-local; they are not synchronized across devices.
+
 ## Deployment migration
 
 1. Render: use the existing service agro-digi-api-humayun; set Root Directory to `backend`, Build Command to `npm ci` and Start Command to `npm start`. The repository's render.yaml has these settings. Keep the existing MongoDB connection and JWT secret (including the previous Vercel secret if existing login tokens must stay valid). Provide PAKDATAHUB_API_KEY for verified live prices and GEMINI_API_KEY for AI chat. Weather uses Open-Meteo without an OpenWeatherMap key. Never commit credentials.
