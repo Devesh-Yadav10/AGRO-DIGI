@@ -1,0 +1,21 @@
+{
+  "name": "agro-digi-vercel-adapter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compatibility build entry for Vercel projects using the repository root; application code is in frontend/.",
+  "scripts": {
+    "dev": "node scripts/prepare-frontend.mjs && next dev -p 3000",
+    "build": "node scripts/prepare-frontend.mjs && next build",
+    "vercel-build": "npm run build",
+    "start": "next start",
+    "test": "node --test frontend/tests/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
