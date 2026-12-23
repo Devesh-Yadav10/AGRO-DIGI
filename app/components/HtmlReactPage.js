@@ -71,6 +71,12 @@ export default function HtmlReactPage({ file }) {
   const links = [...head.matchAll(/<link[^>]+rel=['"]stylesheet['"][^>]*>/gi)].map(match => match[0]).join('');
   const scripts = [...source.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].map(match => {
     const isModule = /type=['"]module['"]/i.test(match[1]);
+    const legacySrc = match[1].match(/src=['"]([^'"]+)['"]/i)?.[1];
+    // Root-level legacy assets are not served by Next.js as public files.
+    const localScript = legacySrc?.replace(/^\//, '');
+    if (!isModule && ['icons.js', 'api-config.js'].includes(localScript)) {
+      return { src: '', code: fs.readFileSync(path.join(process.cwd(), localScript), 'utf8') };
+    }
     return {
       src: isModule ? '' : (match[1].match(/src=['"]([^'"]+)['"]/i)?.[1]?.replace(/^(?!https?:|\/)/, '/') || ''),
       code: isModule ? moduleBridge(file) : (match[2]?.trim() ? `(function(){\n${normalizeScriptCode(match[2])}\n})();` : ''),
