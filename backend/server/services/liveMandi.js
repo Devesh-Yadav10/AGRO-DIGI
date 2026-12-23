@@ -79,7 +79,11 @@ function normalizeArmRows(html) {
       category = /vegetable/.test(group) ? 'vegetable' : /fruit/.test(group) ? 'fruit' : 'grain';
       return;
     }
-    const crop = cells.eq(0).text().trim();
+    const quotedDate = dateOnly(cells.eq(0).find('time').attr('datetime')) || date;
+    // The publisher shows older individual quotations in the current table.
+    // Do not promote those into today's snapshot.
+    if (quotedDate !== date) return;
+    const crop = cells.eq(0).find('a').first().text().trim() || cells.eq(0).text().trim();
     const unit = cells.eq(1).text().trim().toLowerCase();
     const range = cells.eq(2).text().trim().match(/^([\d,.]+)\s*[–—-]\s*([\d,.]+)$/);
     const factor = unit === '100 kg' || unit === '100 pieces' ? 100 : /^(kg|dozen|piece)$/.test(unit) ? 1 : null;
@@ -91,7 +95,7 @@ function normalizeArmRows(html) {
       market: 'Lahore', province: 'Punjab', category,
       priceMin: min / factor, priceMax: max / factor, priceAvg: null,
       unit: unit.includes('piece') ? 'PKR/piece' : unit === 'dozen' ? 'PKR/dozen' : 'PKR/kg',
-      date, updatedAt: date, source: 'Agricultural Research & Management (ARM), citing AMIS Punjab',
+      date, updatedAt: date, source: 'ARM Pakistan, citing AMIS Punjab',
       sourceUrl: ARM_URL, priceType: 'range', verified: false,
     });
   });
@@ -141,7 +145,11 @@ function usable(doc) {
   return doc?.rows?.length && Date.now() - doc.fetchedAt < MAX_AGE && doc.rows.some(r => Date.now() - Date.parse(r.date) < MAX_AGE);
 }
 function result(doc, cached, nextRetryAt = null) {
-  const rows = doc.rows.filter(r => Date.now() - Date.parse(r.date) < MAX_AGE);
+  const rows = doc.rows.filter(r => Date.now() - Date.parse(r.date) < MAX_AGE)
+    // Exclude older inline-date rows left over from the original parser's
+    // first deployed cache without refetching or spending provider quota.
+    .filter(r => r.priceType !== 'range' || !/\s·\s\d{1,2}\s+[A-Za-z]+\s+\d{4}/.test(r.crop))
+    .map(r => r.priceType === 'range' ? { ...r, source: 'ARM Pakistan, citing AMIS Punjab' } : r);
   const date = rows.map(r => r.date).sort().at(-1);
   const stale = date !== localDate();
   return { rows, fetchedAt: doc.fetchedAt, dataDate: date, stale, cached, priceType: rows[0].priceType,
