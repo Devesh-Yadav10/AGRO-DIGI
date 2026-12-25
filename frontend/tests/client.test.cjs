@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const source = file => fs.readFileSync(path.join(__dirname, '..', 'public','js',file),'utf8');
-function setup(){
+function setup(fetchImpl){
   const storage = new Map();
   const calls = [];
   const browser = {
@@ -12,7 +12,7 @@ function setup(){
     addEventListener() {}
   };
   const context = vm.createContext({ window:browser, console, Headers, FormData, URLSearchParams, AbortController, setTimeout, clearTimeout,
-    fetch: async (url,options) => {calls.push({url,options});return new Response(JSON.stringify({ok:true}),{headers:{'Content-Type':'application/json'}});} });
+    fetch: async (url,options) => {calls.push({url,options});if(fetchImpl)return fetchImpl(url,options);return new Response(JSON.stringify({ok:true}),{headers:{'Content-Type':'application/json'}});} });
   vm.runInContext(source('store.js'),context);vm.runInContext(source('api.js'),context);
   return { ...browser, calls };
 }
@@ -40,4 +40,68 @@ test('dashboard uses only centralized API calls and keeps tomato photo diagnosis
  }
  const dashboard=fs.readFileSync(path.join(__dirname,'..','templates','dashboard.html'),'utf8');
  assert.match(dashboard,/src="\/crop-diagnosis\.js"/);assert.doesNotMatch(dashboard,/\/diagnose['"]|firebase-config|type="module"/);
+});
+
+test('API reports network failures', async () => {
+  const {AgriAPI} = setup(async () => {
+    throw new Error('offline');
+  });
+  await assert.rejects(
+    AgriAPI.request('/weather/test'),
+    /Backend unavailable/
+  );
+});
+
+test('API rejects malformed JSON responses', async () => {
+  const {AgriAPI} = setup();
+  const response = new Response('{invalid', {
+    headers: {'Content-Type': 'application/json'}
+  });
+  await assert.rejects(
+    AgriAPI.readJson(response, 'Weather'),
+    /Weather returned invalid data/
+  );
+});
+
+test('API rejects non-JSON provider responses', async () => {
+  const {AgriAPI} = setup();
+  const response = new Response('Unavailable', {
+    headers: {'Content-Type': 'text/html'}
+  });
+  await assert.rejects(
+    AgriAPI.readJson(response, 'Weather'),
+    /Weather is unavailable/
+  );
+});
+
+test('API reports request timeouts', async () => {
+  const {AgriAPI} = setup((_url, {signal}) =>
+    new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => {
+        const error = new Error('aborted');
+        error.name = 'AbortError';
+        reject(error);
+      }, {once: true});
+    })
+  );
+  await assert.rejects(
+    AgriAPI.request('/weather/test', {timeout: 5}),
+    /Request timed out/
+  );
+});
+
+test('API preserves HTTP failure status and message', async () => {
+  const {AgriAPI} = setup();
+  const response = new Response(
+    JSON.stringify({error: 'Provider unavailable'}),
+    {
+      status: 503,
+      headers: {'Content-Type': 'application/json'}
+    }
+  );
+  await assert.rejects(
+    AgriAPI.readJson(response),
+    error => error.status === 503 &&
+      error.message === 'Provider unavailable'
+  );
 });
