@@ -1,4 +1,48 @@
-# AGRO-DIGI / AgriPortal
+# AGRO-DIGI 🌱
+
+**Digital tools for smarter farming in Pakistan.**
+
+AGRO-DIGI (AgriPortal) brings agricultural information, farm-management tools and AI-assisted crop support into a single web dashboard. Developers, designers, testers and agricultural-domain experts are welcome to propose improvements.
+
+[Explore the dashboard and local setup](#local-development-nodejs-22-lts-recommended) · [Find a task](https://github.com/humayunchodhary/AGRO-DIGI/issues) · [Contributing guide](CONTRIBUTING.md) · [Report a security concern](SECURITY.md)
+
+![Next.js](https://img.shields.io/badge/Frontend-Next.js-000000?logo=nextdotjs)
+![Express](https://img.shields.io/badge/Backend-Express-404040?logo=express)
+![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248?logo=mongodb&logoColor=white)
+![GitHub issues](https://img.shields.io/github/issues/humayunchodhary/AGRO-DIGI)
+[![Good first issues](https://img.shields.io/github/issues/humayunchodhary/AGRO-DIGI/good%20first%20issue)](https://github.com/humayunchodhary/AGRO-DIGI/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+
+## What the project does
+
+- Weather and forecast information, with clear provider failure states.
+- Agricultural market (mandi) quotations and dated price information.
+- Browser-based tomato image diagnosis assistance.
+- AI-assisted agricultural chat, crop calendar and fertilizer tools.
+- Farmer profile, expenses, news, alerts, reviews and contact tools.
+
+Crop diagnosis and AI responses are assistance, not definitive agricultural diagnoses. Live values must come from their actual providers; never substitute invented values when a service is unavailable.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    F["Farmer / browser"] --> N["Next.js frontend"]
+    N -->|"Same-origin /api requests"| E["Express API"]
+    E --> M[("MongoDB")]
+    E --> P["Weather, mandi and AI providers"]
+    F --> O["On-device tomato model"]
+```
+
+## Contribute to AGRO-DIGI
+
+1. Browse the [open issues](https://github.com/humayunchodhary/AGRO-DIGI/issues), especially those labeled `good first issue`.
+2. Comment on a task with your proposed approach so contributors can coordinate.
+3. Follow the [local setup and contribution guide](CONTRIBUTING.md).
+4. Submit a focused pull request with tests or a clear manual verification plan.
+
+**Project license:** Pending maintainer decision. See [CONTRIBUTING.md](CONTRIBUTING.md) before contributing reusable code.
+
+## Technical documentation
 
 The project has two independent Node.js applications.
 
