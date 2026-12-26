@@ -891,13 +891,12 @@ runFeature("EXPENSE TRACKER",function(){
   });
 
   exportBtn?.addEventListener('click',()=>{
-    if(!expenses.length){showToast('No expenses to export.','error');return}
-    let csv='Date,Description,Category,Amount (Rs)\n';
-    expenses.forEach(e=>{csv+=`"${e.date}","${e.desc}","${e.category}",${e.amount}\n`});
-    const blob=new Blob([csv],{type:'text/csv'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download='agriportal_expenses.csv';a.click();
-    URL.revokeObjectURL(url);showToast('CSV exported!','success');
+    try {
+      if(!window.AgriExpenseCsv.download(expenses)){showToast('No expenses to export.','error');return}
+      showToast('CSV exported!','success');
+    } catch {
+      showToast('CSV export failed. Please try again.','error');
+    }
   });
 
   clearBtn?.addEventListener('click',()=>{
